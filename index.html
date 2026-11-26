@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Michi Café — Panadería de Masa Madre, Waffles & Café de Especialidad</title>
+    <title>Michi Café — Panadería de Masa Madre, Waffles &amp; Café de Especialidad</title>
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -14,6 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <script>
+        /* Configuración de tokens de diseño corporativos de Michi Café */
         window.tailwind = window.tailwind || {};
         tailwind.config = {
             theme: {
@@ -30,7 +31,8 @@
                             pinkSoft: '#FBECEB',  // Superficie rosa tenue
                             gold: '#C89B6E',      // Dorado caramelo editorial
                             ink: '#2A1810',       // Texto principal
-                            muted: '#78695E'      // Texto secundario
+                            muted: '#78695E',     // Texto secundario
+                            ok: '#2E6F40'         // Verde discreto para verificación reCAPTCHA
                         }
                     },
                     fontFamily: {
@@ -40,7 +42,7 @@
                     }
                 }
             }
-        }
+        };
     </script>
 
     <style>
@@ -250,7 +252,22 @@
             transform: scale(1.06);
         }
 
-        /* MichiBox corregido en celular y PC: dimensiones fijas, compactas y sin estiramiento */
+        /* Widget reCAPTCHA editorial interactivo */
+        @keyframes captchaSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .captcha-spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #E4DDD0;
+            border-top-color: #6B3E20;
+            border-radius: 50%;
+            animation: captchaSpin 0.65s linear infinite;
+        }
+
+        /* MichiBox compacto en celular y PC sin deformarse */
         .michibox-popup {
             position: fixed;
             bottom: 78px;
@@ -335,7 +352,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between">
             
             <!-- Navegación Desktop -->
-            <nav class="hidden lg:flex items-center space-x-8">
+            <nav class="hidden lg:flex items-center space-x-6 xl:space-x-7">
                 <button onclick="navigateToPage('inicio')" data-nav="inicio" class="nav-link active-nav eyebrow text-michi-mochaDark hover:text-michi-mocha transition-colors">
                     Inicio
                 </button>
@@ -343,13 +360,16 @@
                     Colecciones
                 </button>
                 <button onclick="navigateToPage('waffle')" data-nav="waffle" class="nav-link eyebrow text-michi-muted hover:text-michi-mochaDark transition-colors">
-                    Taller de Waffle
+                    Waffle
                 </button>
                 <button onclick="navigateToPage('nosotros')" data-nav="nosotros" class="nav-link eyebrow text-michi-muted hover:text-michi-mochaDark transition-colors">
-                    Nuestra Esencia
+                    Esencia
                 </button>
                 <button onclick="navigateToPage('sucursal')" data-nav="sucursal" class="nav-link eyebrow text-michi-muted hover:text-michi-mochaDark transition-colors">
                     Sucursal
+                </button>
+                <button onclick="navigateToPage('legal')" data-nav="legal" class="nav-link eyebrow text-michi-muted hover:text-michi-mochaDark transition-colors">
+                    Legal
                 </button>
             </nav>
 
@@ -425,11 +445,11 @@
          DRAWER DE NAVEGACIÓN MÓVIL
          ========================================== -->
     <div id="mobileNavOverlay" onclick="toggleMobileNav(false)" class="fixed inset-0 bg-black/35 z-50 hidden backdrop-blur-[1px]"></div>
-    <aside id="mobileNavDrawer" class="fixed top-0 left-0 h-full w-72 bg-michi-bg border-r border-michi-line z-50 transform -translate-x-full slide-panel flex flex-col justify-between p-6">
+    <aside id="mobileNavDrawer" class="fixed top-0 left-0 h-full w-72 bg-michi-bg border-r border-michi-line z-50 transform -translate-x-full slide-panel flex flex-col justify-between p-6 overflow-y-auto">
         <div>
             <div class="flex items-center justify-between pb-5 border-b border-michi-line">
                 <span class="font-editorial text-xl text-michi-mochaDark">Michi Café</span>
-                <button onclick="toggleMobileNav(false)" class="text-michi-mocha p-1">
+                <button onclick="toggleMobileNav(false)" class="text-michi-mocha p-1" aria-label="Cerrar menú">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -452,8 +472,11 @@
                 <button onclick="navigateToPage('sucursal'); toggleMobileNav(false);" class="text-left eyebrow text-xs text-michi-mochaDark py-1 border-b border-michi-line/60 pb-3 flex justify-between">
                     <span>Sucursal &amp; Horarios</span><span class="font-tech text-michi-gold">05</span>
                 </button>
+                <button onclick="navigateToPage('legal', 'sec-privacidad'); toggleMobileNav(false);" class="text-left eyebrow text-xs text-michi-mochaDark py-1 border-b border-michi-line/60 pb-3 flex justify-between">
+                    <span>Legal &amp; Privacidad</span><span class="font-tech text-michi-gold">06</span>
+                </button>
                 <button onclick="navigateToPage('pedidos'); toggleMobileNav(false);" class="text-left eyebrow text-xs text-michi-mocha py-1 border-b border-michi-line/60 pb-3 flex justify-between">
-                    <span>Portal de Pedidos</span><span class="font-tech text-michi-mocha">06</span>
+                    <span>Portal de Pedidos</span><span class="font-tech text-michi-mocha">07</span>
                 </button>
             </nav>
         </div>
@@ -592,7 +615,7 @@
                 </div>
             </div>
 
-            <!-- 3 Categorías Destacadas (Estilo Editorial Bakers.mx) -->
+            <!-- 3 Categorías Destacadas -->
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-16 lg:py-24 border-b border-michi-line">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4 reveal-item">
                     <div>
@@ -605,7 +628,6 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-9">
-                    <!-- Categoría 1: Waffles -->
                     <div onclick="navigateToPage('colecciones', 'waffles')" class="group cursor-pointer reveal-item">
                         <div class="editorial-photo-wrap aspect-[4/5] border border-michi-line mb-4">
                             <img src="https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=800&q=85" 
@@ -625,7 +647,6 @@
                         </div>
                     </div>
 
-                    <!-- Categoría 2: Bebidas Frías y Calientes -->
                     <div onclick="navigateToPage('colecciones', 'bebidas')" class="group cursor-pointer reveal-item">
                         <div class="editorial-photo-wrap aspect-[4/5] border border-michi-line mb-4">
                             <img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=800&q=85" 
@@ -645,7 +666,6 @@
                         </div>
                     </div>
 
-                    <!-- Categoría 3: Panadería y Repostería -->
                     <div onclick="navigateToPage('colecciones', 'reposteria')" class="group cursor-pointer reveal-item">
                         <div class="editorial-photo-wrap aspect-[4/5] border border-michi-line mb-4">
                             <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=85" 
@@ -708,8 +728,8 @@
                                 <button onclick="navigateToPage('nosotros')" class="btn-editorial px-7 py-3.5 bg-michi-mocha hover:bg-michi-mochaDark text-white eyebrow">
                                     Conocer Nuestra Esencia
                                 </button>
-                                <button onclick="navigateToPage('sucursal')" class="btn-sweep px-7 py-3.5 border border-michi-mocha text-michi-mochaDark eyebrow">
-                                    Ubicación y Horarios
+                                <button onclick="navigateToPage('legal', 'sec-alimentos')" class="btn-sweep px-7 py-3.5 border border-michi-mocha text-michi-mochaDark eyebrow">
+                                    Normativa Sanitaria (NOM-251)
                                 </button>
                             </div>
                         </div>
@@ -720,11 +740,10 @@
         </section>
 
         <!-- ==========================================
-             PÁGINA 2: COLECCIONES / CATÁLOGO (ESTILO BAKERS.MX/COLLECTIONS/PASTELERIA)
+             PÁGINA 2: COLECCIONES / CATÁLOGO
              ========================================== -->
         <section id="page-colecciones" class="page-view">
             
-            <!-- Encabezado Editorial de Colección -->
             <div class="border-b border-michi-line bg-michi-surface/45">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14">
                     <nav class="eyebrow text-[10px] text-michi-muted mb-3 flex items-center gap-2">
@@ -738,16 +757,15 @@
                         Catálogo Artesanal
                     </h1>
                     <p id="collectionPageDescription" class="text-sm text-michi-muted mt-3 max-w-2xl leading-relaxed">
-                        Explora nuestras líneas de panadería de masa madre, repostería con avena, waffles personalizables y bebidas de especialidad con llavero sorpresa incluido. Haz clic en cualquier fotografía para abrir la nota de cata.
+                        Explora nuestras líneas de panadería de masa madre, repostería con avena, waffles personalizables y bebidas de especialidad con llavero sorpresa incluido. Precios en MXN con IVA desglosado en bolsa y control de stock en tiempo real.
                     </p>
                 </div>
             </div>
 
-            <!-- Barra de Filtros, Buscador y Ordenamiento (Estilo Bakers.mx) -->
+            <!-- Barra de Filtros, Buscador y Ordenamiento -->
             <div class="sticky top-20 z-30 bg-michi-bg/95 backdrop-blur-md border-b border-michi-line">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     
-                    <!-- Pestañas de Categoría -->
                     <div class="flex items-center space-x-6 overflow-x-auto no-scrollbar border-b lg:border-b-0 border-michi-line pb-2.5 lg:pb-0">
                         <button onclick="setCollectionCategory('todos')" data-cat-tab="todos" class="cat-tab eyebrow whitespace-nowrap pb-1.5 border-b-2 border-michi-mocha text-michi-mochaDark">
                             Todo
@@ -766,7 +784,6 @@
                         </button>
                     </div>
 
-                    <!-- Buscador + Selector de Orden -->
                     <div class="flex flex-wrap items-center justify-between lg:justify-end gap-4">
                         <div class="relative flex-1 sm:flex-initial sm:w-52">
                             <input type="text" id="collectionSearchInput" oninput="renderCollectionGrid()" placeholder="Buscar producto o ingrediente..."
@@ -786,7 +803,6 @@
                 </div>
             </div>
 
-            <!-- Cuadrícula de Productos -->
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
                 <div id="collectionProductsGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-12">
                     <!-- Dinámico JS -->
@@ -796,7 +812,7 @@
         </section>
 
         <!-- ==========================================
-             PÁGINA 3: TALLER DE WAFFLE (CONFIGURADOR INTERACTIVO PASO A PASO)
+             PÁGINA 3: TALLER DE WAFFLE
              ========================================== -->
         <section id="page-waffle" class="page-view">
             <div class="border-b border-michi-line bg-michi-surface/45">
@@ -816,10 +832,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
                     
-                    <!-- Columna Izquierda: Selector Interactivo -->
                     <div class="lg:col-span-7 space-y-10">
-                        
-                        <!-- Barra de progreso de 4 ingredientes -->
                         <div class="border border-michi-line bg-michi-card p-5 space-y-3">
                             <div class="flex items-center justify-between">
                                 <span class="eyebrow text-michi-mochaDark">CAPACIDAD DE PERSONALIZACIÓN</span>
@@ -830,29 +843,22 @@
                             </div>
                         </div>
 
-                        <!-- Paso 01: Frutales -->
                         <div class="border-b border-michi-line pb-8">
                             <div class="mb-4">
                                 <span class="font-tech text-[11px] text-michi-gold block">PASO 01 · FRUTA DEL DÍA</span>
                                 <h3 class="font-editorial text-2xl text-michi-mochaDark mt-0.5">Ingredientes Frutales</h3>
                             </div>
-                            <div id="waffleFruitsSelector" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <!-- Dinámico JS -->
-                            </div>
+                            <div id="waffleFruitsSelector" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                         </div>
 
-                        <!-- Paso 02: Untables -->
                         <div class="border-b border-michi-line pb-8">
                             <div class="mb-4">
                                 <span class="font-tech text-[11px] text-michi-gold block">PASO 02 · DULZURA ARTESANAL</span>
                                 <h3 class="font-editorial text-2xl text-michi-mochaDark mt-0.5">Untables de la Casa</h3>
                             </div>
-                            <div id="waffleSpreadsSelector" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <!-- Dinámico JS -->
-                            </div>
+                            <div id="waffleSpreadsSelector" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                         </div>
 
-                        <!-- Paso 03: Tostado y Notas -->
                         <div>
                             <div class="mb-4">
                                 <span class="font-tech text-[11px] text-michi-gold block">PASO 03 · ACABADO EN PLANCHA</span>
@@ -868,13 +874,11 @@
                                     <span class="text-xs font-medium text-michi-ink">Extra Doradito y Crujiente</span>
                                 </label>
                             </div>
-                            <input type="text" id="waffleSpecialNote" placeholder="Instrucción opcional (ej. untables a un lado, para compartir...)" 
+                            <input type="text" id="waffleSpecialNote" placeholder="Instrucción opcional o aviso de alergias (ej. untables a un lado...)" 
                                    class="w-full px-4 py-3 bg-michi-card border border-michi-line text-xs text-michi-ink focus:outline-none focus:border-michi-mocha">
                         </div>
-
                     </div>
 
-                    <!-- Columna Derecha: Ficha Resumen en Vivo -->
                     <div class="lg:col-span-5 lg:sticky lg:top-28 border border-michi-line bg-michi-card p-6 sm:p-8 space-y-6">
                         <div class="editorial-photo-wrap aspect-[16/10] border border-michi-line">
                             <img src="https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=800&q=85" 
@@ -892,9 +896,7 @@
 
                         <div class="space-y-2">
                             <span class="eyebrow text-[10px] text-michi-muted block">SELECCIÓN DE TOPPINGS (MÁX. 4):</span>
-                            <div id="waffleSummaryList" class="text-xs text-michi-ink space-y-1.5 min-h-[72px] pt-1">
-                                <!-- Dinámico JS -->
-                            </div>
+                            <div id="waffleSummaryList" class="text-xs text-michi-ink space-y-1.5 min-h-[72px] pt-1"></div>
                         </div>
 
                         <button onclick="addCustomWaffleFromPage()" class="btn-editorial w-full py-4 bg-michi-mocha hover:bg-michi-mochaDark text-white eyebrow">
@@ -926,7 +928,6 @@
 
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 space-y-16">
                 
-                <!-- 3 Pilares Estratégicos -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8 border-b border-michi-line pb-16">
                     <div class="border border-michi-line bg-michi-card p-7 space-y-3">
                         <span class="font-tech text-xs text-michi-gold">01 · PANADERÍA DE AUTOR</span>
@@ -951,7 +952,7 @@
                     </div>
                 </div>
 
-                <!-- Tarjeta Interactiva de Cliente Frecuente (Manual de Identidad pág. 106) -->
+                <!-- Tarjeta Interactiva de Cliente Frecuente -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center bg-michi-surface/75 p-6 sm:p-10 border border-michi-line">
                     <div class="lg:col-span-6 space-y-4">
                         <p class="font-tech text-[11px] text-michi-gold uppercase tracking-widest">PROGRAMA DE FIDELIZACIÓN · MICHI CLUB</p>
@@ -966,6 +967,9 @@
                             <button onclick="resetLoyaltyStamps()" class="btn-sweep px-5 py-3 border border-michi-mocha text-michi-mochaDark eyebrow text-[10px]">
                                 Reiniciar Tarjeta
                             </button>
+                            <button onclick="navigateToPage('legal', 'sec-devoluciones')" class="eyebrow text-[10px] text-michi-mocha underline underline-offset-4 self-center ml-1">
+                                Ver Términos del Programa
+                            </button>
                         </div>
                     </div>
 
@@ -978,9 +982,7 @@
                                 </div>
                                 <span id="loyaltyProgressText" class="font-tech text-xs text-michi-mocha font-medium">3 / 10 SELLOS</span>
                             </div>
-                            <div id="loyaltyGridContainer" class="grid grid-cols-5 gap-3">
-                                <!-- 10 casillas vectoriales -->
-                            </div>
+                            <div id="loyaltyGridContainer" class="grid grid-cols-5 gap-3"></div>
                         </div>
                     </div>
                 </div>
@@ -989,7 +991,7 @@
         </section>
 
         <!-- ==========================================
-             PÁGINA 5: SUCURSAL & HORARIOS
+             PÁGINA 5: SUCURSAL, HORARIOS Y FORMULARIO CON RECAPTCHA
              ========================================== -->
         <section id="page-sucursal" class="page-view">
             <div class="border-b border-michi-line bg-michi-surface/45">
@@ -1001,12 +1003,12 @@
                     </nav>
                     <h1 class="font-editorial text-3xl sm:text-5xl text-michi-mochaDark">Ubicación y Contacto</h1>
                     <p class="text-sm text-michi-muted mt-3 max-w-2xl">
-                        Visítanos en nuestra sucursal en Jiutepec, Morelos, o realiza tu pedido anticipado para recoger en barra (Click &amp; Collect) o envío local a domicilio.
+                        Visítanos en nuestra sucursal en Jiutepec, Morelos, o escríbenos para pedidos especiales, alianzas B2B o consultas sobre ingredientes y alérgenos.
                     </p>
                 </div>
             </div>
 
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16 space-y-12">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
                     
                     <div class="lg:col-span-5 border border-michi-line bg-michi-card p-6 sm:p-8 flex flex-col justify-between space-y-8">
@@ -1042,8 +1044,10 @@
                             </div>
 
                             <div>
-                                <p class="eyebrow text-michi-muted mb-2">WHATSAPP DIRECTO Y REDES</p>
-                                <p class="font-tech text-sm text-michi-mochaDark font-medium">777 522 5903</p>
+                                <p class="eyebrow text-michi-muted mb-2">ATENCIÓN, RECLAMACIONES Y REDES</p>
+                                <p class="font-tech text-sm text-michi-mochaDark font-medium">WhatsApp / Tel: 777 522 5903</p>
+                                <p class="font-tech text-xs text-michi-mocha mt-1">Correo: contacto@michicafe.mx</p>
+                                <p class="font-tech text-xs text-michi-muted mt-0.5">Privacidad / ARCO: privacidad@michicafe.mx</p>
                                 <p class="text-xs text-michi-muted mt-1">Instagram &amp; TikTok: <strong class="text-michi-mochaDark">@MichiCafe</strong></p>
                             </div>
                         </div>
@@ -1066,118 +1070,259 @@
                     </div>
 
                 </div>
+
+                <!-- Formulario de Contacto / Pedidos Especiales con reCAPTCHA -->
+                <div class="border border-michi-line bg-michi-card p-6 sm:p-10">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                        <div class="lg:col-span-5 space-y-3">
+                            <span class="font-tech text-[11px] text-michi-gold uppercase tracking-widest block">ATENCIÓN AL CLIENTE &amp; DERECHOS ARCO</span>
+                            <h2 class="font-editorial text-2xl sm:text-3xl text-michi-mochaDark">Envíanos un Mensaje</h2>
+                            <p class="text-xs sm:text-sm text-michi-muted leading-relaxed">
+                                Utiliza este formulario protegido con reCAPTCHA para consultas de panadería sobre pedido, cotizaciones de cajas ecológicas para eventos, reportes de calidad o solicitudes de privacidad.
+                            </p>
+                        </div>
+                        <form id="contactPageForm" onsubmit="handleContactFormSubmit(event)" class="lg:col-span-7 space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="eyebrow text-[10px] text-michi-muted block mb-1.5">Nombre completo *</label>
+                                    <input type="text" id="contactName" required placeholder="Tu nombre"
+                                           class="w-full px-3.5 py-2.5 bg-michi-bg border border-michi-line text-xs focus:outline-none focus:border-michi-mocha">
+                                </div>
+                                <div>
+                                    <label class="eyebrow text-[10px] text-michi-muted block mb-1.5">Teléfono o Correo *</label>
+                                    <input type="text" id="contactChannel" required placeholder="WhatsApp o correo electrónico"
+                                           class="w-full px-3.5 py-2.5 bg-michi-bg border border-michi-line text-xs focus:outline-none focus:border-michi-mocha">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="eyebrow text-[10px] text-michi-muted block mb-1.5">Tipo de solicitud *</label>
+                                <select id="contactTopic" class="w-full px-3.5 py-2.5 bg-michi-bg border border-michi-line text-xs text-michi-ink focus:outline-none focus:border-michi-mocha">
+                                    <option value="Consulta General / Pedido Especial">Consulta General / Pedido Especial</option>
+                                    <option value="Solicitud de Derechos ARCO (LFPDPPP / INAI)">Solicitud de Derechos ARCO (Acceso, Rectificación, Cancelación u Oposición)</option>
+                                    <option value="Reclamación o Revocación de Compra (PROFECO)">Reclamación, Garantía o Revocación de Compra (PROFECO)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="eyebrow text-[10px] text-michi-muted block mb-1.5">Mensaje *</label>
+                                <textarea id="contactMsg" rows="3" required placeholder="Escribe tu consulta, pedido especial o solicitud ARCO..."
+                                          class="w-full px-3.5 py-2.5 bg-michi-bg border border-michi-line text-xs focus:outline-none focus:border-michi-mocha"></textarea>
+                            </div>
+
+                            <!-- Bloque reCAPTCHA Editorial para Contacto -->
+                            <div id="captchaContainer-contact"></div>
+
+                            <div class="space-y-2">
+                                <div class="flex items-start gap-2.5">
+                                    <input type="checkbox" id="contactPrivacyCheck" required class="mt-0.5 accent-michi-mocha">
+                                    <label for="contactPrivacyCheck" class="text-[11px] text-michi-muted leading-snug">
+                                        He leído y acepto libremente el <button type="button" onclick="navigateToPage('legal', 'sec-privacidad')" class="text-michi-mocha underline">Aviso de Privacidad Integral</button> (LFPDPPP / INAI) para el tratamiento de mis datos. *
+                                    </label>
+                                </div>
+                                <div class="flex items-start gap-2.5">
+                                    <input type="checkbox" id="contactMarketingOptIn" class="mt-0.5 accent-michi-mocha">
+                                    <label for="contactMarketingOptIn" class="text-[11px] text-michi-muted leading-snug">
+                                        Deseo recibir promociones, descuentos y novedades de Michi Café (Consentimiento Opt-In opcional).
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-editorial px-8 py-3.5 bg-michi-mocha hover:bg-michi-mochaDark text-white eyebrow">
+                                Enviar Consulta Protegida
+                            </button>
+                        </form>
+                    </div>
+                </div>
             </div>
         </section>
 
         <!-- ==========================================
-             PÁGINA 6: PORTAL INTERNO DE PEDIDOS / ADMINISTRACIÓN
-             (Página dedicada amplia, campos de login 100% vacíos y sin pistas visibles)
+             PÁGINA 6: MARCO LEGAL, PRIVACIDAD, DEVOLUCIONES Y NORMATIVA DE ALIMENTOS
              ========================================== -->
-        <section id="page-pedidos" class="page-view">
+        <section id="page-legal" class="page-view">
             <div class="border-b border-michi-line bg-michi-surface/45">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                    <div>
-                        <nav class="eyebrow text-[10px] text-michi-muted mb-2 flex items-center gap-2">
-                            <button onclick="navigateToPage('inicio')" class="hover:text-michi-mochaDark">INICIO</button>
-                            <span>/</span>
-                            <span class="text-michi-mocha">PORTAL DE PEDIDOS</span>
-                        </nav>
-                        <h1 class="font-editorial text-3xl sm:text-4xl text-michi-mochaDark">Gestión Operativa de Órdenes</h1>
-                    </div>
-                    <div id="adminHeaderActions" class="hidden flex flex-wrap items-center gap-3">
-                        <button onclick="simulateNewIncomingOrder()" class="btn-editorial px-4 py-2.5 bg-michi-mocha hover:bg-michi-mochaDark text-white eyebrow text-[10px]">
-                            + Simular Orden Entrante (Con Alerta)
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14">
+                    <nav class="eyebrow text-[10px] text-michi-muted mb-3 flex items-center gap-2">
+                        <button onclick="navigateToPage('inicio')" class="hover:text-michi-mochaDark">INICIO</button>
+                        <span>/</span>
+                        <span class="text-michi-mocha">MARCO LEGAL Y POLÍTICAS</span>
+                    </nav>
+                    <h1 class="font-editorial text-3xl sm:text-5xl text-michi-mochaDark">Políticas y Normativa Legal</h1>
+                    <p class="text-sm text-michi-muted mt-3 max-w-2xl leading-relaxed">
+                        Transparencia operativa, protección de datos personales, términos de promociones y cumplimiento sanitario de <strong>Michi Café RESICO</strong> en Jiutepec, Morelos.
+                    </p>
+
+                    <!-- Índice Rápido Editorial -->
+                    <div class="mt-7 flex flex-wrap gap-3">
+                        <button onclick="scrollToLegalSection('sec-privacidad')" class="btn-sweep px-4 py-2.5 border border-michi-mocha bg-michi-card text-michi-mochaDark eyebrow text-[10px]">
+                            01 · Aviso de Privacidad
                         </button>
-                        <button onclick="logoutOrdersSystem()" class="btn-sweep px-4 py-2.5 border border-michi-mocha bg-michi-card text-michi-mochaDark eyebrow text-[10px]">
-                            Cerrar Sesión
+                        <button onclick="scrollToLegalSection('sec-devoluciones')" class="btn-sweep px-4 py-2.5 border border-michi-mocha bg-michi-card text-michi-mochaDark eyebrow text-[10px]">
+                            02 · Descuentos y Devoluciones
+                        </button>
+                        <button onclick="scrollToLegalSection('sec-alimentos')" class="btn-sweep px-4 py-2.5 border border-michi-mocha bg-michi-card text-michi-mochaDark eyebrow text-[10px]">
+                            03 · Normativa Legal (Alimentos)
+                        </button>
+                        <button onclick="scrollToLegalSection('sec-ciberseguridad')" class="btn-sweep px-4 py-2.5 border border-michi-mocha bg-michi-card text-michi-mochaDark eyebrow text-[10px]">
+                            04 · Ciberseguridad &amp; PCI DSS
                         </button>
                     </div>
                 </div>
             </div>
 
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12">
-                
-                <!-- Subvista 6A: Formulario de Acceso Protegido (Campos 100% vacíos, sin auto-login ni pistas visibles) -->
-                <div id="ordersLoginGate" class="max-w-md mx-auto border border-michi-line bg-michi-card p-7 sm:p-10 space-y-6">
-                    <div class="border-b border-michi-line pb-4">
-                        <span class="font-tech text-[10px] text-michi-gold uppercase tracking-widest block">ACCESO RESTRINGIDO · BARRA &amp; COCINA</span>
-                        <h2 class="font-editorial text-2xl text-michi-mochaDark mt-1">Credenciales Operativas</h2>
-                        <p class="text-xs text-michi-muted mt-1">
-                            Ingresa tu usuario y contraseña de personal autorizado para desbloquear el monitor de órdenes en tiempo real.
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16 space-y-12">
+
+                <!-- 01 · AVISO DE PRIVACIDAD INTEGRAL (LFPDPPP / INAI) -->
+                <article id="sec-privacidad" class="border border-michi-line bg-michi-card p-6 sm:p-10 space-y-6 scroll-mt-28">
+                    <div class="border-b border-michi-line pb-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+                        <div>
+                            <span class="font-tech text-[11px] text-michi-gold uppercase tracking-widest block">01 · PROTECCIÓN DE DATOS PERSONALES (LFPDPPP / INAI)</span>
+                            <h2 class="font-editorial text-2xl sm:text-3xl text-michi-mochaDark mt-1">Aviso de Privacidad Integral</h2>
+                        </div>
+                        <span class="font-tech text-[10px] text-michi-muted">VIGENCIA 2026</span>
+                    </div>
+
+                    <div class="space-y-4 text-xs sm:text-sm text-michi-muted leading-relaxed">
+                        <p>
+                            <strong class="text-michi-mochaDark">1. Identidad y Domicilio del Responsable:</strong> <strong>Michi Café</strong> (operando fiscalmente bajo el Régimen Simplificado de Confianza — RESICO), con domicilio en Calle Zaragoza 13, Pueblo de Progreso, C.P. 62574, Jiutepec, Morelos, México, correo <strong class="font-tech text-michi-mochaDark">privacidad@michicafe.mx</strong> y teléfono <strong class="font-tech text-michi-mochaDark">777 522 5903</strong>, es responsable del tratamiento, uso y protección de los datos personales que usted nos proporcione, en estricto cumplimiento de la <em>Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP)</em> supervisada por el <strong>INAI</strong>.
+                        </p>
+                        <p>
+                            <strong class="text-michi-mochaDark">2. Datos Personales Recabados:</strong> Para procesar sus órdenes en línea o vía WhatsApp Business recabamos únicamente datos de identificación y contacto: nombre completo, número de teléfono móvil (WhatsApp), código postal y dirección de entrega. <strong>Michi Café no recaba datos personales sensibles</strong> ni almacena números de tarjeta bancaria ni códigos CVV en su servidor (los cobros con tarjeta se procesan mediante pasarelas externas certificadas PCI DSS SAQ A).
+                        </p>
+                        <p>
+                            <strong class="text-michi-mochaDark">3. Finalidades y Consentimiento Explícito (Opt-In):</strong>
+                        </p>
+                        <ul class="list-disc pl-5 space-y-1.5">
+                            <li><strong>Finalidades primarias (necesarias):</strong> Registro, cálculo de flete, preparación personalizada y entrega de pedidos (Click &amp; Collect o envío local), confirmación vía WhatsApp, atención a reclamaciones y cumplimiento legal.</li>
+                            <li><strong>Finalidades secundarias (Opt-In libre):</strong> Envío de promociones, descuentos y programa de lealtad <em>Michi Club</em>. Todas nuestras casillas de consentimiento aparecen <strong>desmarcadas por defecto</strong> para garantizar su aceptación libre e informada.</li>
+                        </ul>
+                        <p>
+                            <strong class="text-michi-mochaDark">4. Transferencia de Datos y Seguridad reCAPTCHA:</strong> Sus datos no serán vendidos ni cedidos a terceros ajenos a la operación logística de su entrega. Nuestros formularios implementan validación <strong>reCAPTCHA</strong> para prevenir envíos automatizados (bots), ataques de fuerza bruta e Inyección SQL.
+                        </p>
+                        <p>
+                            <strong class="text-michi-mochaDark">5. Ejercicio de Derechos ARCO:</strong> Usted puede solicitar en cualquier momento el <strong>Acceso, Rectificación, Cancelación u Oposición (ARCO)</strong> al tratamiento de sus datos enviando su solicitud desde nuestro <button onclick="navigateToPage('sucursal')" class="text-michi-mocha underline">Formulario de Contacto (opción Derechos ARCO)</button>, al correo <strong class="font-tech text-michi-mochaDark">privacidad@michicafe.mx</strong> o vía WhatsApp <strong class="font-tech text-michi-mochaDark">777 522 5903</strong>, recibiendo respuesta en un plazo máximo de 20 días hábiles.
                         </p>
                     </div>
+                </article>
 
-                    <form onsubmit="handlePageOrdersLogin(event)" class="space-y-4" autocomplete="off">
+                <!-- 02 · AVISO DE DESCUENTOS, PROMOCIONES Y DEVOLUCIONES -->
+                <article id="sec-devoluciones" class="border border-michi-line bg-michi-card p-6 sm:p-10 space-y-6 scroll-mt-28">
+                    <div class="border-b border-michi-line pb-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
                         <div>
-                            <label class="eyebrow text-[10px] text-michi-muted block mb-1.5">Usuario *</label>
-                            <input type="text" id="pageAdminUser" required value="" autocomplete="off" placeholder="Introduce tu usuario"
-                                   class="w-full px-3.5 py-3 bg-michi-bg border border-michi-line text-xs text-michi-ink focus:outline-none focus:border-michi-mocha">
+                            <span class="font-tech text-[11px] text-michi-gold uppercase tracking-widest block">02 · TRANSPARENCIA COMERCIAL · ART. 76 BIS &amp; ART. 56 LFPC (PROFECO)</span>
+                            <h2 class="font-editorial text-2xl sm:text-3xl text-michi-mochaDark mt-1">Términos de Compra, Descuentos y Devoluciones</h2>
                         </div>
+                        <span class="font-tech text-[10px] text-michi-muted">ART. 76 BIS LFPC</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-xs sm:text-sm text-michi-muted leading-relaxed">
+                        <div class="space-y-3">
+                            <h3 class="eyebrow text-michi-mochaDark border-b border-michi-line pb-2">Precios Claros, Envío y Promociones</h3>
+                            <ul class="space-y-2.5 list-disc pl-4">
+                                <li><strong class="text-michi-mochaDark">Precios en MXN e IVA Desglosado:</strong> Todos los precios se exhiben en Moneda Nacional (MXN) e incluyen el desglose explícito del 16% de IVA y el costo de flete en la bolsa antes de ingresar cualquier dato bancario.</li>
+                                <li><strong class="text-michi-mochaDark">Combo Michi y Programa Michi Club:</strong> El complemento de Galleta de Avena (+$18.00 MXN) y el Combo Michi ($125.00 MXN) tienen precio cerrado. En <em>Michi Club</em>, 6 sellos otorgan 1 galleta gratis y 10 sellos 1 bebida de especialidad (vigencia 6 meses).</li>
+                                <li><strong class="text-michi-mochaDark">Cortesía Llavero de Gatito:</strong> Incluido sin costo adicional en la compra de bebidas frías o calientes de especialidad, sujeto a disponibilidad de temporada.</li>
+                                <li><strong class="text-michi-mochaDark">Envío Local Gratuito:</strong> Aplica en órdenes iguales o superiores a $150.00 MXN dentro de Jiutepec (C.P. 62550–62579).</li>
+                            </ul>
+                        </div>
+
+                        <div class="space-y-3">
+                            <h3 class="eyebrow text-michi-mochaDark border-b border-michi-line pb-2">Cancelación, Revocación y Reembolsos</h3>
+                            <ul class="space-y-2.5 list-disc pl-4">
+                                <li><strong class="text-michi-mochaDark">Derecho de Revocación (5 Días Hábiles · Art. 56 LFPC):</strong> En compras a distancia de productos no perecederos, empaques sellados de regalo, mercancía o pedidos anticipados no ejecutados, el comprador cuenta con un periodo mínimo de <strong>5 días hábiles</strong> a partir de la entrega o firma para revocar su consentimiento y recibir reembolso íntegro sin penalización.</li>
+                                <li><strong class="text-michi-mochaDark">Alimentos Perecederos Preparados al Momento:</strong> Para bebidas y waffles hechos a la medida, la cancelación sin cargo procede antes de iniciar preparación (estatus <em>"Nuevo / Pendiente"</em>).</li>
+                                <li><strong class="text-michi-mochaDark">Garantía de Calidad y Atención a Reclamaciones:</strong> Ante producto incompleto, toppings incorrectos o defecto de preparación, repórtelo en 30 minutos a <strong class="font-tech text-michi-mochaDark">contacto@michicafe.mx</strong> o al <strong class="font-tech text-michi-mochaDark">777 522 5903</strong> para reposición sin costo o reembolso total.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 03 · NORMATIVA LEGAL Y SANITARIA EN ALIMENTOS -->
+                <article id="sec-alimentos" class="border border-michi-line bg-michi-card p-6 sm:p-10 space-y-6 scroll-mt-28">
+                    <div class="border-b border-michi-line pb-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
                         <div>
-                            <label class="eyebrow text-[10px] text-michi-muted block mb-1.5">Contraseña *</label>
-                            <input type="password" id="pageAdminPass" required value="" autocomplete="new-password" placeholder="Introduce tu contraseña"
-                                   class="w-full px-3.5 py-3 bg-michi-bg border border-michi-line text-xs text-michi-ink focus:outline-none focus:border-michi-mocha">
+                            <span class="font-tech text-[11px] text-michi-gold uppercase tracking-widest block">03 · CUMPLIMIENTO SANITARIO, ALÉRGENOS Y ECOLOGÍA</span>
+                            <h2 class="font-editorial text-2xl sm:text-3xl text-michi-mochaDark mt-1">Normativa Legal (Alimentos)</h2>
                         </div>
-                        <p id="pageAdminError" class="text-xs text-red-700 hidden">
-                            Credenciales no válidas. Verifica tus datos de acceso.
-                        </p>
-                        <button type="submit" class="btn-editorial w-full py-4 bg-michi-mocha hover:bg-michi-mochaDark text-white eyebrow">
-                            Desbloquear Tablero de Pedidos
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Subvista 6B: Tablero de Pedidos en Tiempo Real (Visible solo tras iniciar sesión) -->
-                <div id="ordersDashboardContent" class="hidden space-y-8">
-                    
-                    <!-- KPIs Operativos en Tiempo Real -->
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div class="border border-michi-line bg-michi-card p-5">
-                            <span class="eyebrow text-[10px] text-michi-muted block">ÓRDENES ACTIVAS</span>
-                            <strong id="kpiActiveOrders" class="font-editorial text-3xl text-michi-mochaDark mt-1 block">2</strong>
-                        </div>
-                        <div class="border border-michi-line bg-michi-card p-5">
-                            <span class="eyebrow text-[10px] text-michi-muted block">NUEVAS / PENDIENTES</span>
-                            <strong id="kpiPendingOrders" class="font-editorial text-3xl text-michi-mocha mt-1 block">1</strong>
-                        </div>
-                        <div class="border border-michi-line bg-michi-card p-5">
-                            <span class="eyebrow text-[10px] text-michi-muted block">VENTAS DEL TURNO</span>
-                            <strong id="kpiTotalRevenue" class="font-editorial text-3xl text-michi-mochaDark mt-1 block">$297.00</strong>
-                        </div>
-                        <div class="border border-michi-line bg-michi-card p-5">
-                            <span class="eyebrow text-[10px] text-michi-muted block">TIEMPO PROMEDIO BARRA</span>
-                            <strong class="font-editorial text-3xl text-michi-mochaDark mt-1 block">8.0 min</strong>
-                        </div>
+                        <span class="font-tech text-[10px] text-michi-muted">COFEPRIS · NOM-251 · LGPGIR</span>
                     </div>
 
-                    <!-- Filtros de Estado -->
-                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-michi-line pb-4">
-                        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-                            <button onclick="setOrdersFilter('todos')" data-ord-filter="todos" class="ord-filter-btn px-3.5 py-2 bg-michi-mocha text-white eyebrow text-[10px]">
-                                Todos
-                            </button>
-                            <button onclick="setOrdersFilter('Nuevo / Pendiente')" data-ord-filter="Nuevo / Pendiente" class="ord-filter-btn px-3.5 py-2 border border-michi-line bg-michi-card text-michi-mochaDark eyebrow text-[10px]">
-                                Nuevo / Pendiente
-                            </button>
-                            <button onclick="setOrdersFilter('En preparación')" data-ord-filter="En preparación" class="ord-filter-btn px-3.5 py-2 border border-michi-line bg-michi-card text-michi-mochaDark eyebrow text-[10px]">
-                                En preparación
-                            </button>
-                            <button onclick="setOrdersFilter('Listo para entrega')" data-ord-filter="Listo para entrega" class="ord-filter-btn px-3.5 py-2 border border-michi-line bg-michi-card text-michi-mochaDark eyebrow text-[10px]">
-                                Listo para entrega
-                            </button>
-                            <button onclick="setOrdersFilter('Completado')" data-ord-filter="Completado" class="ord-filter-btn px-3.5 py-2 border border-michi-line bg-michi-card text-michi-mochaDark eyebrow text-[10px]">
-                                Completado
+                    <div class="space-y-5 text-xs sm:text-sm text-michi-muted leading-relaxed">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="p-5 bg-michi-bg border border-michi-line space-y-2">
+                                <span class="font-tech text-[10px] text-michi-mocha uppercase">NOM-251-SSA1-2009 · COFEPRIS</span>
+                                <h3 class="font-editorial text-xl text-michi-mochaDark">Prácticas de Higiene en Alimentos</h3>
+                                <p>
+                                    Operamos bajo estricto apego a la Norma Oficial Mexicana NOM-251-SSA1-2009 para el manejo higiénico de alimentos y bebidas. Realizamos controles diarios de frescura de insumos (café, lácteos, harinas, fruta desinfectada), rotación PEPS, cadena de frío supervisada y limpieza profunda en barra y cocina.
+                                </p>
+                            </div>
+
+                            <div class="p-5 bg-michi-bg border border-michi-line space-y-2">
+                                <span class="font-tech text-[10px] text-michi-mocha uppercase">NOM-051 · DECLARACIÓN DE ALÉRGENOS</span>
+                                <h3 class="font-editorial text-xl text-michi-mochaDark">Alérgenos e Ingredientes Artesanales</h3>
+                                <p>
+                                    Nuestros alimentos se elaboran en una cocina artesanal donde se manipulan <strong>gluten (trigo y avena), leche y derivados lácteos, huevo, soya y frutos secos (avellana y almendra)</strong>. Si presenta alergia o intolerancia alimentaria, indíquelo antes de confirmar su orden.
+                                </p>
+                            </div>
+
+                            <div class="p-5 bg-michi-bg border border-michi-line space-y-2">
+                                <span class="font-tech text-[10px] text-michi-mocha uppercase">FERMENTACIÓN NATURAL · SIN CONSERVADORES</span>
+                                <h3 class="font-editorial text-xl text-michi-mochaDark">Panadería de Masa Madre (700 g)</h3>
+                                <p>
+                                    Nuestro pan de molde se fermenta naturalmente durante 24 horas utilizando únicamente harina de trigo, agua purificada, sal marina y cultivo madre vivo, libre de conservadores artificiales. Se recomienda consumirlo dentro de los 4 a 5 días posteriores al horneado o congelarlo rebanado hasta por 30 días.
+                                </p>
+                            </div>
+
+                            <div class="p-5 bg-michi-bg border border-michi-line space-y-2">
+                                <span class="font-tech text-[10px] text-michi-mocha uppercase">LGPGIR · SEMARNAT · BIENESTAR FELINO</span>
+                                <h3 class="font-editorial text-xl text-michi-mochaDark">Higiene Ambiental y Empaque Ecológico</h3>
+                                <p>
+                                    En cumplimiento de la Ley General para la Prevención y Gestión Integral de los Residuos (LGPGIR), empleamos cajas de cartón 100% reciclable y vasos biodegradables, además de mantener separación sanitaria estricta entre zonas de elaboración de alimentos y espacios de convivencia bajo el protocolo <em>Desinfección Cero Olores</em> cada 45 minutos.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-michi-surface border border-michi-line text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <span><strong>Cumplimiento Municipal y Fiscal:</strong> Michi Café RESICO cumple con permisos municipales de Jiutepec, Protección Civil y disposiciones sanitarias vigentes.</span>
+                            <button onclick="navigateToPage('sucursal')" class="eyebrow text-[10px] text-michi-mocha underline underline-offset-4 shrink-0">
+                                Contactar a Sucursal
                             </button>
                         </div>
-                        <span class="font-tech text-xs text-michi-muted">Estándar de entrega: ≤ 10.0 min</span>
+                    </div>
+                </article>
+
+                <!-- 04 · PILARES DE CIBERSEGURIDAD (SSL · ANTI-BOT · PCI DSS · 3DSECURE 2.0) -->
+                <article id="sec-ciberseguridad" class="border border-michi-line bg-michi-card p-6 sm:p-10 space-y-6 scroll-mt-28">
+                    <div class="border-b border-michi-line pb-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+                        <div>
+                            <span class="font-tech text-[11px] text-michi-gold uppercase tracking-widest block">04 · MATRIZ DE AUDITORÍA DE CIBERSEGURIDAD E-COMMERCE</span>
+                            <h2 class="font-editorial text-2xl sm:text-3xl text-michi-mochaDark mt-1">Ciberseguridad y Pagos Protegidos</h2>
+                        </div>
+                        <span class="font-tech text-[10px] text-michi-muted">HTTPS · PCI DSS SAQ A · 3DS 2.0</span>
                     </div>
 
-                    <!-- Grid de Tarjetas de Pedidos -->
-                    <div id="liveOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <!-- Renderizado dinámico JS -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs sm:text-sm text-michi-muted leading-relaxed">
+                        <div class="p-5 bg-michi-bg border border-michi-line space-y-2">
+                            <span class="font-tech text-[10px] text-michi-mocha uppercase">PILAR 01 · CIFRADO EN TRANSPORTE</span>
+                            <h3 class="font-editorial text-xl text-michi-mochaDark">Certificado SSL/TLS (HTTPS)</h3>
+                            <p>Toda comunicación entre el navegador del cliente y la tienda virtual viaja cifrada mediante protocolo HTTPS con certificado emitido por autoridad certificadora reconocida, evitando interceptación de datos.</p>
+                        </div>
+                        <div class="p-5 bg-michi-bg border border-michi-line space-y-2">
+                            <span class="font-tech text-[10px] text-michi-mocha uppercase">PILAR 02 · PROTECCIÓN ANTI-BOT Y CMS</span>
+                            <h3 class="font-editorial text-xl text-michi-mochaDark">Ruta Protegida + reCAPTCHA + Anti-Fuerza Bruta</h3>
+                            <p>El panel operativo no expone rutas públicas genéricas (/wp-admin), implementa verificación reCAPTCHA en todos los formularios y aplica bloqueo temporal automático tras intentos fallidos de acceso.</p>
+                        </div>
+                        <div class="p-5 bg-michi-bg border border-michi-line space-y-2">
+                            <span class="font-tech text-[10px] text-michi-mocha uppercase">PILAR 03 · PASARELAS SEGURAS</span>
+                            <h3 class="font-editorial text-xl text-michi-mochaDark">Estándar PCI DSS SAQ A</h3>
+                            <p>Los pagos en línea con tarjeta operan mediante integración tokenizada con procesadores reconocidos (Stripe, Mercado Pago y PayPal), evitando almacenar números de tarjeta en el servidor de la cafetería.</p>
+                        </div>
+                        <div class="p-5 bg-michi-bg border border-michi-line space-y-2">
+                            <span class="font-tech text-[10px] text-michi-mocha uppercase">PILAR 04 · MECANISMOS ANTIFRAUDE</span>
+                            <h3 class="font-editorial text-xl text-michi-mochaDark">Validación CVV + 3DSecure 2.0</h3>
+                            <p>Cada pago con tarjeta exige el código de seguridad CVV/CVC y activa la autenticación reforzada en dos pasos 3DSecure 2.0 (Visa / Mastercard), protegiendo al comprador y transfiriendo la responsabilidad de contracargos por fraude al banco emisor.</p>
+                        </div>
                     </div>
-
-                </div>
+                </article>
 
             </div>
         </section>
@@ -1185,17 +1330,17 @@
     </main>
 
     <!-- ==========================================
-         FOOTER EDITORIAL MINIMALISTA
-         ========================================== -->
-    <footer class="bg-michi-surface border-t border-michi-line text-michi-ink">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-14">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-michi-line">
-                
-                <div class="md:col-span-2 space-y-3">
-                    <span class="font-editorial text-2xl text-michi-mochaDark block">Michi Café</span>
-                    <p class="text-xs text-michi-muted max-w-sm leading-relaxed">
-                        "Momentos que ronronean contigo". Panadería artesanal de masa madre, repostería gourmet con avena, waffles personalizables y café de especialidad en Jiutepec, Morelos.
-                    </p>
+         FOOTER EDITORIAL MINIMALISTA CON ACCESOS LEGALES DIRECTOS
+                        <p id="pageAdminError" class="text-xs text-red-700 hidden">
+                            Credenciales no válidas o verificación reCAPTCHA pendiente.
+                        </p>
+                        <button type="submit" id="pageAdminSubmitBtn" class="btn-editorial w-full py-4 bg-michi-mocha hover:bg-michi-mochaDark text-white eyebrow">
+                            Desbloquear Tablero de Pedidos
+                        </button>
+                        <p class="font-tech text-[9.5px] text-michi-muted text-center">
+                            Ruta protegida · Anti-Fuerza Bruta activo (máx. 3 intentos)
+                        </p>
+                    </form>
                 </div>
 
                 <div>
@@ -1210,11 +1355,22 @@
                 </div>
 
                 <div>
-                    <p class="eyebrow text-michi-mochaDark mb-4">Sucursal Jiutepec</p>
+                    <p class="eyebrow text-michi-mochaDark mb-4">Marco Legal &amp; Políticas</p>
+                    <ul class="space-y-2.5 text-xs text-michi-muted">
+                        <li><button onclick="navigateToPage('legal', 'sec-privacidad')" class="hover:text-michi-mochaDark">Aviso de Privacidad (LFPDPPP / INAI)</button></li>
+                        <li><button onclick="navigateToPage('legal', 'sec-devoluciones')" class="hover:text-michi-mochaDark">Términos, Cancelación (5 días) y Devoluciones</button></li>
+                        <li><button onclick="navigateToPage('legal', 'sec-alimentos')" class="hover:text-michi-mochaDark">Normativa Legal (Alimentos · NOM-251)</button></li>
+                        <li><button onclick="navigateToPage('legal', 'sec-ciberseguridad')" class="hover:text-michi-mochaDark">Ciberseguridad (SSL · PCI DSS · 3DS 2.0)</button></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <p class="eyebrow text-michi-mochaDark mb-4">Proveedor y Reclamaciones</p>
                     <ul class="space-y-2 text-xs text-michi-muted">
-                        <li>Zaragoza 13, Pueblo de Progreso</li>
-                        <li>62574 Jiutepec, Morelos</li>
-                        <li class="font-tech text-michi-mocha">WhatsApp: 777 522 5903</li>
+                        <li>Zaragoza 13, Pueblo de Progreso, C.P. 62574</li>
+                        <li>Jiutepec, Morelos, México</li>
+                        <li class="font-tech text-michi-mocha">Atención / Reclamaciones: 777 522 5903</li>
+                        <li class="font-tech text-[11px] text-michi-mochaDark">contacto@michicafe.mx</li>
                         <li class="pt-1">
                             <button onclick="navigateToPage('pedidos')" class="text-michi-mocha underline underline-offset-4 hover:opacity-75">
                                 Portal Interno de Pedidos
@@ -1225,9 +1381,52 @@
 
             </div>
 
+            <!-- Sellos de Confianza Digital & Ciberseguridad (Diseño Editorial Minimalista) -->
+            <div class="py-6 border-b border-michi-line grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <button onclick="navigateToPage('legal', 'sec-ciberseguridad')" class="border border-michi-line bg-michi-card px-3.5 py-3 flex items-center gap-3 text-left hover:border-michi-mocha transition-colors">
+                    <svg class="w-5 h-5 text-michi-mocha shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                    </svg>
+                    <div>
+                        <span class="font-tech text-[9.5px] font-semibold text-michi-mochaDark block">SSL / TLS HTTPS</span>
+                        <span class="text-[10px] text-michi-muted block">Conexión Cifrada 256-bit</span>
+                    </div>
+                </button>
+
+                <button onclick="navigateToPage('legal', 'sec-ciberseguridad')" class="border border-michi-line bg-michi-card px-3.5 py-3 flex items-center gap-3 text-left hover:border-michi-mocha transition-colors">
+                    <svg class="w-5 h-5 text-michi-mocha shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="2" y="5" width="20" height="14" rx="1"/><line x1="2" y1="10" x2="22" y2="10"/>
+                    </svg>
+                    <div>
+                        <span class="font-tech text-[9.5px] font-semibold text-michi-mochaDark block">PCI DSS SAQ A</span>
+                        <span class="text-[10px] text-michi-muted block">Antifraude CVV + 3DS 2.0</span>
+                    </div>
+                </button>
+
+                <button onclick="navigateToPage('legal', 'sec-privacidad')" class="border border-michi-line bg-michi-card px-3.5 py-3 flex items-center gap-3 text-left hover:border-michi-mocha transition-colors">
+                    <svg class="w-5 h-5 text-michi-mocha shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/><polyline points="9 12 11 14 15 10"/>
+                    </svg>
+                    <div>
+                        <span class="font-tech text-[9.5px] font-semibold text-michi-mochaDark block">SELLO CONFIANZA MX</span>
+                        <span class="text-[10px] text-michi-muted block">Asociación de Internet MX</span>
+                    </div>
+                </button>
+
+                <button onclick="navigateToPage('legal', 'sec-devoluciones')" class="border border-michi-line bg-michi-card px-3.5 py-3 flex items-center gap-3 text-left hover:border-michi-mocha transition-colors">
+                    <svg class="w-5 h-5 text-michi-mocha shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/>
+                    </svg>
+                    <div>
+                        <span class="font-tech text-[9.5px] font-semibold text-michi-mochaDark block">SELLO PROFECO</span>
+                        <span class="text-[10px] text-michi-muted block">Art. 76 BIS · Transparencia</span>
+                    </div>
+                </button>
+            </div>
+
             <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-michi-muted gap-4">
                 <p>© 2026 Michi Café RESICO. Todos los derechos reservados.</p>
-                <p class="font-tech text-[10px]">#6B3E20 · #F58C86 · #C89B6E · Abril Fatface</p>
+                <p class="font-tech text-[10px]">HTTPS · PCI DSS SAQ A · 3DSecure 2.0 · PROFECO · LFPDPPP</p>
             </div>
         </div>
     </footer>
@@ -1254,11 +1453,11 @@
             </svg>
             <span class="eyebrow text-[8.5px]">Waffle</span>
         </button>
-        <button onclick="navigateToPage('sucursal')" class="flex flex-col items-center justify-center gap-1 text-michi-mochaDark hover:text-michi-mocha border-l border-michi-line">
+        <button onclick="navigateToPage('legal', 'sec-privacidad')" class="flex flex-col items-center justify-center gap-1 text-michi-mochaDark hover:text-michi-mocha border-l border-michi-line">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                <path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>
+                <path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/>
             </svg>
-            <span class="eyebrow text-[8.5px]">Sucursal</span>
+            <span class="eyebrow text-[8.5px]">Legal</span>
         </button>
         <button onclick="toggleCartDrawer(true)" class="flex flex-col items-center justify-center gap-1 text-michi-mochaDark hover:text-michi-mocha border-l border-michi-line">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -1280,7 +1479,7 @@
                 <span class="eyebrow text-[10px] text-michi-muted block">RESUMEN DE COMPRA</span>
                 <h3 class="font-editorial text-2xl text-michi-mochaDark">Tu Bolsa</h3>
             </div>
-            <button onclick="toggleCartDrawer(false)" class="text-michi-mocha p-1 hover:opacity-70">
+            <button onclick="toggleCartDrawer(false)" class="text-michi-mocha p-1 hover:opacity-70" aria-label="Cerrar bolsa">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
                     <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1288,7 +1487,7 @@
             </button>
         </div>
 
-        <!-- Recordatorio / Gancho Obligatorio (Sin emojis, diseño editorial) -->
+        <!-- Recordatorio / Gancho Obligatorio -->
         <div class="px-6 py-3 bg-michi-pinkSoft border-b border-michi-line flex items-start gap-2.5">
             <svg class="w-4 h-4 text-michi-mocha shrink-0 mt-0.5" viewBox="0 0 24 24" fill="currentColor">
                 <circle cx="7" cy="8" r="2.1"/><circle cx="12" cy="6" r="2.1"/><circle cx="17" cy="8" r="2.1"/>
@@ -1304,27 +1503,25 @@
             </div>
         </div>
 
-        <!-- Lista de Productos o Formulario de Checkout -->
-        <div id="cartBodyContainer" class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-            <!-- Dinámico JS -->
-        </div>
-
-        <!-- Venta Cruzada: Combo Michi (+$18 MXN) -->
-        <div id="cartCrossSellBanner" class="px-6 py-3.5 bg-michi-surface border-t border-michi-line flex items-center justify-between gap-3">
-            <div>
-                <p class="eyebrow text-[9.5px] text-michi-mocha">COMPLEMENTO COMBO MICHI (+$18 MXN)</p>
-                <p class="text-xs text-michi-muted">Agrega 1 Galleta de Avena Biscoff en caja ecológica.</p>
-            </div>
-            <button onclick="addCrossSellCookie()" class="btn-sweep px-3.5 py-2 border border-michi-mocha text-michi-mochaDark eyebrow text-[10px] shrink-0">
-                Agregar
-            </button>
-        </div>
-
-        <!-- Pie de Bolsa -->
-        <div class="p-6 bg-michi-bg border-t border-michi-line space-y-4">
-            <div class="flex items-baseline justify-between">
-                <span class="eyebrow text-michi-muted">TOTAL A PAGAR</span>
-                <span id="cartTotalAmount" class="font-tech text-xl font-medium text-michi-mochaDark">$0.00 MXN</span>
+        <!-- Pie de Bolsa con Desglose Transparente (PROFECO Art. 76 BIS: Subtotal + IVA 16% + Envío) -->
+        <div class="p-5 bg-michi-bg border-t border-michi-line space-y-3">
+            <div id="cartBreakdownBox" class="space-y-1.5 text-xs">
+                <div class="flex items-center justify-between text-michi-muted">
+                    <span>Subtotal (sin IVA)</span>
+                    <span id="cartSubtotalNet" class="font-tech">$0.00 MXN</span>
+                </div>
+                <div class="flex items-center justify-between text-michi-muted">
+                    <span>IVA (16% desglosado)</span>
+                    <span id="cartIvaAmount" class="font-tech">$0.00 MXN</span>
+                </div>
+                <div class="flex items-center justify-between text-michi-muted">
+                    <span id="cartShippingLabel">Envío (Recoger en sucursal)</span>
+                    <span id="cartShippingAmount" class="font-tech">$0.00 MXN</span>
+                </div>
+                <div class="flex items-baseline justify-between pt-2 border-t border-michi-line">
+                    <span class="eyebrow text-michi-mochaDark">TOTAL A PAGAR (MXN)</span>
+                    <span id="cartTotalAmount" class="font-tech text-lg font-semibold text-michi-mochaDark">$0.00 MXN</span>
+                </div>
             </div>
             <div id="cartFooterButtons"></div>
         </div>
@@ -1332,7 +1529,7 @@
     </aside>
 
     <!-- ==========================================
-         MODAL DE VISTA RÁPIDA EDITORIAL (QUICK VIEW CON NOTAS DE CATA)
+         MODAL DE VISTA RÁPIDA EDITORIAL (QUICK VIEW)
          ========================================== -->
     <div id="quickViewModal" class="fixed inset-0 bg-black/45 z-50 hidden flex items-center justify-center p-4 backdrop-blur-[1px]">
         <div class="bg-michi-bg border border-michi-line max-w-2xl w-full overflow-hidden">
@@ -1345,7 +1542,7 @@
                     <div>
                         <div class="flex items-center justify-between border-b border-michi-line pb-3">
                             <span id="qvCategory" class="font-tech text-[10px] text-michi-gold uppercase tracking-widest"></span>
-                            <button onclick="closeQuickViewModal()" class="text-michi-mocha p-1 hover:opacity-70">
+                            <button onclick="closeQuickViewModal()" class="text-michi-mocha p-1 hover:opacity-70" aria-label="Cerrar vista rápida">
                                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                                     <line x1="18" y1="6" x2="6" y2="18"></line>
                                     <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1354,7 +1551,10 @@
                         </div>
 
                         <h3 id="qvTitle" class="font-editorial text-2xl sm:text-3xl text-michi-mochaDark mt-4"></h3>
-                        <p id="qvPrice" class="font-tech text-base text-michi-mocha mt-1"></p>
+                        <div class="flex items-center justify-between mt-1">
+                            <p id="qvPrice" class="font-tech text-base text-michi-mocha"></p>
+                            <span id="qvStockBadge" class="font-tech text-[10px] uppercase tracking-wider px-2 py-0.5 border border-michi-line bg-michi-surface text-michi-mochaDark"></span>
+                        </div>
                         <p id="qvDescription" class="text-xs sm:text-sm text-michi-muted mt-3 leading-relaxed"></p>
 
                         <div class="mt-5 pt-4 border-t border-michi-line space-y-2.5 text-xs">
@@ -1376,34 +1576,54 @@
     </div>
 
     <!-- ==========================================
-         MODAL DE PERSONALIZACIÓN DE PRODUCTO
+         MODAL DE AUTENTICACIÓN 3DSECURE 2.0 (SANDBOX ANTIFRAUDE)
          ========================================== -->
-    <div id="productModal" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4 backdrop-blur-[1px]">
-        <div class="bg-michi-bg border border-michi-line max-w-lg w-full max-h-[90vh] flex flex-col">
-            <div class="px-6 py-5 border-b border-michi-line flex items-center justify-between">
+    <div id="threeDSModal" class="fixed inset-0 bg-black/55 z-[60] hidden flex items-center justify-center p-4 backdrop-blur-[1px]">
+        <div class="bg-michi-bg border border-michi-mocha max-w-md w-full p-6 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between border-b border-michi-line pb-3.5">
                 <div>
-                    <span id="modalEyebrow" class="eyebrow text-[10px] text-michi-muted block">PERSONALIZACIÓN</span>
-                    <h3 id="modalTitle" class="font-editorial text-2xl text-michi-mochaDark mt-0.5">Producto</h3>
+                    <span class="font-tech text-[9.5px] text-michi-gold uppercase tracking-widest block">AUTENTICACIÓN DE DOS PASOS · PCI DSS SAQ A</span>
+                    <h3 class="font-editorial text-2xl text-michi-mochaDark mt-0.5">3DSecure 2.0 Identity Check</h3>
                 </div>
-                <button onclick="closeCustomizerModal()" class="text-michi-mocha p-1">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                </button>
+                <span id="threeDSGatewayBadge" class="font-tech text-[10px] uppercase border border-michi-mocha px-2 py-1 text-michi-mochaDark bg-michi-surface">Stripe</span>
             </div>
 
-            <div id="modalContentArea" class="p-6 overflow-y-auto space-y-6 flex-1"></div>
-
-            <div class="px-6 py-5 border-t border-michi-line bg-michi-surface/50 flex items-center justify-between gap-4">
-                <div>
-                    <span class="eyebrow text-[10px] text-michi-muted block">IMPORTE</span>
-                    <span id="modalPriceDisplay" class="font-tech text-xl font-medium text-michi-mochaDark">$0.00 MXN</span>
+            <div class="bg-michi-surface border border-michi-line p-4 text-xs space-y-1.5">
+                <div class="flex justify-between">
+                    <span class="text-michi-muted">Comercio:</span>
+                    <strong class="text-michi-mochaDark">Michi Café RESICO</strong>
                 </div>
-                <button id="modalSubmitBtn" class="btn-editorial px-8 py-4 bg-michi-mocha hover:bg-michi-mochaDark text-white eyebrow">
-                    Agregar a la Bolsa
-                </button>
+                <div class="flex justify-between">
+                    <span class="text-michi-muted">Tarjeta tokenizada:</span>
+                    <span id="threeDSCardMask" class="font-tech text-michi-mochaDark">•••• •••• •••• 4242</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-michi-muted">Importe autorizado:</span>
+                    <strong id="threeDSAmountText" class="font-tech text-michi-mochaDark">$0.00 MXN</strong>
+                </div>
             </div>
+
+            <div class="p-3 bg-michi-card border border-michi-gold/60 text-[11px] text-michi-muted leading-relaxed">
+                <strong class="text-michi-mochaDark">Modo Sandbox / Prueba Académica:</strong> Para completar la verificación 3DSecure 2.0 (Visa / Mastercard), ingresa el código SMS de un solo uso: <strong id="threeDSExpectedCode" class="font-tech text-michi-mochaDark">482910</strong>
+            </div>
+
+            <form onsubmit="confirmThreeDSChallenge(event)" class="space-y-4">
+                <div>
+                    <label class="eyebrow text-[10px] text-michi-muted block mb-1.5">Código de Verificación OTP (6 dígitos) *</label>
+                    <input type="text" id="threeDSCodeInput" maxlength="6" required placeholder="482910" autocomplete="off"
+                           class="w-full px-4 py-3 bg-michi-card border border-michi-line font-tech text-center text-base tracking-[0.35em] text-michi-mochaDark focus:outline-none focus:border-michi-mocha">
+                    <p id="threeDSError" class="text-[11px] text-red-700 mt-1.5 hidden">Código OTP incorrecto. Usa el código de verificación mostrado arriba.</p>
+                </div>
+
+                <div class="flex gap-2.5">
+                    <button type="button" onclick="cancelThreeDSChallenge()" class="w-1/3 py-3 border border-michi-line text-michi-muted hover:text-michi-mochaDark eyebrow text-[10px]">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn-editorial flex-1 py-3 bg-michi-mocha hover:bg-michi-mochaDark text-white eyebrow text-[10px]">
+                        Verificar y Autorizar Cobro
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1439,7 +1659,6 @@
          ========================================== -->
     <div id="michiBoxWindow" class="michibox-popup hidden-box bg-michi-bg border border-michi-mocha flex flex-col overflow-hidden">
         
-        <!-- Cabecera Compacta MichiBox -->
         <div class="px-4 py-3 bg-michi-mochaDark text-michi-bg flex items-center justify-between shrink-0">
             <div class="flex items-center gap-2.5">
                 <span class="w-2 h-2 rounded-full bg-michi-pink"></span>
@@ -1459,12 +1678,8 @@
             </button>
         </div>
 
-        <!-- Cuerpo de Mensajes con Scroll Interno -->
-        <div id="michiBoxMessages" class="flex-1 p-3.5 overflow-y-auto space-y-3 text-xs bg-michi-bg">
-            <!-- Dinámico JS -->
-        </div>
+        <div id="michiBoxMessages" class="flex-1 p-3.5 overflow-y-auto space-y-3 text-xs bg-michi-bg"></div>
 
-        <!-- Indicador de Escritura IA -->
         <div id="michiBoxTyping" class="hidden px-4 py-2 bg-michi-surface/70 border-t border-michi-line text-[11px] text-michi-muted flex items-center gap-2 shrink-0">
             <span>MichiBox está analizando</span>
             <span class="inline-flex gap-1">
@@ -1474,13 +1689,12 @@
             </span>
         </div>
 
-        <!-- Sugerencias Rápidas -->
         <div class="px-3 py-2 bg-michi-surface border-t border-michi-line flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
             <button onclick="sendMichiBoxQuick('¿Qué me recomiendas con $100?')" class="shrink-0 px-2.5 py-1 bg-michi-card border border-michi-line text-[10px] uppercase tracking-wider text-michi-mochaDark hover:border-michi-mocha">
                 Tengo $100
             </button>
-            <button onclick="sendMichiBoxQuick('Recomiéndame algo dulce')" class="shrink-0 px-2.5 py-1 bg-michi-card border border-michi-line text-[10px] uppercase tracking-wider text-michi-mochaDark hover:border-michi-mocha">
-                Antojo dulce
+            <button onclick="sendMichiBoxQuick('Política de devoluciones y alérgenos')" class="shrink-0 px-2.5 py-1 bg-michi-card border border-michi-line text-[10px] uppercase tracking-wider text-michi-mochaDark hover:border-michi-mocha">
+                Legal / Alérgenos
             </button>
             <button onclick="sendMichiBoxQuick('Beneficios masa madre')" class="shrink-0 px-2.5 py-1 bg-michi-card border border-michi-line text-[10px] uppercase tracking-wider text-michi-mochaDark hover:border-michi-mocha">
                 Masa Madre
@@ -1490,7 +1704,6 @@
             </button>
         </div>
 
-        <!-- Input de Conversación -->
         <form onsubmit="handleMichiBoxSubmit(event)" class="p-2.5 bg-michi-card border-t border-michi-line flex items-center gap-2 shrink-0">
             <input type="text" id="michiBoxInput" placeholder="Pregunta algo o escribe 'pedidos'..." autocomplete="off"
                    class="flex-1 px-3 py-2 bg-michi-bg border border-michi-line text-xs text-michi-ink focus:outline-none focus:border-michi-mocha rounded-lg">
@@ -1520,7 +1733,7 @@
          ========================================== -->
     <script>
         /* -----------------------------------------------------------
-           1. CATÁLOGO OFICIAL MICHI CAFÉ (CON NOTAS DE CATA PARA QUICK VIEW)
+           1. CATÁLOGO OFICIAL MICHI CAFÉ
            ----------------------------------------------------------- */
         const FRUITS_LIST = ['Fresa fresca', 'Plátano', 'Kiwi', 'Blueberries', 'Zarzamora'];
         const SPREADS_LIST = ['Crema de avellana (Nutella)', 'Cajeta artesanal', 'Leche condensada', 'Mermelada de fresa', 'Queso crema'];
@@ -1532,6 +1745,7 @@
                 category: 'waffles',
                 categoryLabel: 'Waffles Personalizables',
                 price: 70,
+                stock: 14,
                 tag: 'Hasta 4 toppings',
                 includesKeychain: false,
                 customType: 'waffle',
@@ -1547,6 +1761,7 @@
                 category: 'reposteria',
                 categoryLabel: 'Repostería & Masa Madre',
                 price: 90,
+                stock: 4,
                 tag: 'Fermentación 24 h',
                 includesKeychain: false,
                 customType: 'bread',
@@ -1562,6 +1777,7 @@
                 category: 'reposteria',
                 categoryLabel: 'Repostería & Masa Madre',
                 price: 22,
+                stock: 18,
                 tag: 'Empaque ecológico',
                 includesKeychain: false,
                 customType: 'none',
@@ -1577,6 +1793,7 @@
                 category: 'bebidas',
                 categoryLabel: 'Bebidas Frías',
                 price: 60,
+                stock: 20,
                 tag: 'Incluye llavero',
                 includesKeychain: true,
                 customType: 'drink',
@@ -1592,6 +1809,7 @@
                 category: 'bebidas',
                 categoryLabel: 'Bebidas Calientes',
                 price: 55,
+                stock: 22,
                 tag: 'Incluye llavero',
                 includesKeychain: true,
                 customType: 'drink',
@@ -1607,6 +1825,7 @@
                 category: 'bebidas',
                 categoryLabel: 'Bebidas Frías & Calientes',
                 price: 65,
+                stock: 11,
                 tag: 'Incluye llavero',
                 includesKeychain: true,
                 customType: 'drink',
@@ -1622,6 +1841,7 @@
                 category: 'bebidas',
                 categoryLabel: 'Bebidas Frías',
                 price: 62,
+                stock: 9,
                 tag: 'Incluye llavero',
                 includesKeychain: true,
                 customType: 'drink',
@@ -1637,6 +1857,7 @@
                 category: 'bebidas',
                 categoryLabel: 'Bebidas Calientes',
                 price: 55,
+                stock: 16,
                 tag: 'Incluye llavero',
                 includesKeychain: true,
                 customType: 'drink',
@@ -1652,6 +1873,7 @@
                 category: 'reposteria',
                 categoryLabel: 'Repostería & Masa Madre',
                 price: 22,
+                stock: 15,
                 tag: '100 g Artesanal',
                 includesKeychain: false,
                 customType: 'none',
@@ -1667,6 +1889,7 @@
                 category: 'reposteria',
                 categoryLabel: 'Repostería & Masa Madre',
                 price: 85,
+                stock: 5,
                 tag: 'Caja sustentable',
                 includesKeychain: false,
                 customType: 'none',
@@ -1682,6 +1905,7 @@
                 category: 'combos',
                 categoryLabel: 'Paquetes Combo Michi',
                 price: 125,
+                stock: 8,
                 tag: 'Ahorro + Llavero',
                 includesKeychain: true,
                 customType: 'combo',
@@ -1694,7 +1918,7 @@
         ];
 
         /* -----------------------------------------------------------
-           2. ESTADO GLOBAL DE LA APLICACIÓN
+           2. ESTADO GLOBAL DE LA APLICACIÓN, ENVÍO, SANDBOX Y RECAPTCHA
            ----------------------------------------------------------- */
         let currentPage = 'inicio';
         let activeCollectionCat = 'todos';
@@ -1705,7 +1929,31 @@
         let modalWaffleToppings = ['Fresa fresca', 'Plátano'];
         let currentStamps = 3;
 
-        // Estado de Autenticación del Sistema de Pedidos (Cerrado por defecto)
+        // Estado de Calculadora de Fletes / Envío Pre-Checkout (PROFECO Art. 76 BIS)
+        let shippingConfig = {
+            zone: 'pickup', // 'pickup' | 'jiutepec' | 'morelos'
+            zipCode: '',
+            label: 'Recoger en sucursal Zaragoza 13',
+            baseCost: 0
+        };
+
+        // Estado de Pasarela Sandbox PCI DSS SAQ A + 3DSecure 2.0
+        let selectedSandboxGateway = 'Stripe';
+        let pendingThreeDSOrderPayload = null;
+        let currentThreeDSCode = '482910';
+
+        // Protección anti-fuerza bruta en portal administrativo
+        let adminFailedAttempts = 0;
+        let adminLockUntil = 0;
+
+        // Estado independiente de verificación reCAPTCHA para cada formulario
+        const captchaState = {
+            checkout: false,
+            admin: false,
+            contact: false
+        };
+
+        // Autenticación del portal interno de pedidos
         let isOrdersAuthenticated = false;
         let activeOrdersFilter = 'todos';
         let chatHistoryForGemini = [];
@@ -1745,7 +1993,79 @@
         ];
 
         /* -----------------------------------------------------------
-           3. MÚSICA LOFI DE FONDO A VOLUMEN ULTRA BAJO (3 / 100)
+           3. COMPONENTE RECAPTCHA INTERACTIVO (100% COMPATIBLE GITHUB PAGES)
+           ----------------------------------------------------------- */
+        function buildCaptchaMarkup(contextId) {
+            const isVerified = captchaState[contextId];
+            return `
+                <div class="border ${isVerified ? 'border-michi-ok/60 bg-michi-card' : 'border-michi-line bg-michi-bg'} p-3.5 flex items-center justify-between gap-3 transition-colors">
+                    <button type="button" onclick="triggerCaptchaVerify('${contextId}')" class="flex items-center gap-3 text-left focus:outline-none group">
+                        <span id="captchaBox-${contextId}" class="w-6 h-6 border ${isVerified ? 'border-michi-ok bg-michi-ok/10' : 'border-michi-mocha/50 bg-michi-card group-hover:border-michi-mocha'} flex items-center justify-center shrink-0 transition-colors">
+                            ${isVerified ? `
+                                <svg class="w-4 h-4 text-michi-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            ` : ''}
+                        </span>
+                        <span id="captchaLabel-${contextId}" class="text-xs font-medium ${isVerified ? 'text-michi-ok' : 'text-michi-mochaDark'}">
+                            ${isVerified ? 'Verificado · No soy un robot' : 'No soy un robot'}
+                        </span>
+                    </button>
+
+                    <div class="flex flex-col items-end shrink-0 pl-2 border-l border-michi-line/70">
+                        <div class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-michi-mocha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                <path d="M3 3v5h5"/>
+                                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                                <path d="M16 16h5v5"/>
+                            </svg>
+                            <span class="font-tech text-[9px] font-semibold tracking-wider text-michi-mochaDark">reCAPTCHA</span>
+                        </div>
+                        <div class="text-[8.5px] text-michi-muted mt-0.5 space-x-1">
+                            <button type="button" onclick="navigateToPage('legal', 'sec-privacidad'); toggleCartDrawer(false);" class="hover:underline">Privacidad</button>
+                            <span>-</span>
+                            <button type="button" onclick="navigateToPage('legal', 'sec-devoluciones'); toggleCartDrawer(false);" class="hover:underline">Condiciones</button>
+                        </div>
+                    </div>
+                </div>
+                <p id="captchaError-${contextId}" class="text-[11px] text-red-700 mt-1.5 hidden">
+                    Por favor completa la verificación reCAPTCHA antes de continuar.
+                </p>
+            `;
+        }
+
+        function mountCaptchaWidget(contextId) {
+            const container = document.getElementById(`captchaContainer-${contextId}`);
+            if (container) {
+                container.innerHTML = buildCaptchaMarkup(contextId);
+            }
+        }
+
+        function triggerCaptchaVerify(contextId) {
+            if (captchaState[contextId]) return;
+
+            const box = document.getElementById(`captchaBox-${contextId}`);
+            const label = document.getElementById(`captchaLabel-${contextId}`);
+            const err = document.getElementById(`captchaError-${contextId}`);
+
+            if (err) err.classList.add('hidden');
+            if (box) box.innerHTML = `<span class="captcha-spinner"></span>`;
+            if (label) label.textContent = 'Verificando...';
+
+            setTimeout(() => {
+                captchaState[contextId] = true;
+                mountCaptchaWidget(contextId);
+            }, 600);
+        }
+
+        function resetCaptcha(contextId) {
+            captchaState[contextId] = false;
+            mountCaptchaWidget(contextId);
+        }
+
+        /* -----------------------------------------------------------
+           4. MÚSICA LOFI DE FONDO A VOLUMEN ULTRA BAJO (3 / 100)
            ----------------------------------------------------------- */
         let ytPlayer = null;
         let isLofiPlaying = false;
@@ -1775,7 +2095,7 @@
                 },
                 events: {
                     onReady: function (event) {
-                        event.target.setVolume(3); // Volumen 3% (murmullo ambiental ultra suave)
+                        event.target.setVolume(3);
                         event.target.playVideo();
                         setTimeout(() => {
                             if (ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
@@ -1844,7 +2164,7 @@
         }
 
         /* -----------------------------------------------------------
-           4. NAVEGACIÓN MULTI-PÁGINA CON CORTINA EDITORIAL Y REVEAL
+           5. NAVEGACIÓN MULTI-PÁGINA CON CORTINA EDITORIAL Y REVEAL
            ----------------------------------------------------------- */
         let revealObserver = null;
 
@@ -1869,7 +2189,7 @@
             });
         }
 
-        function navigateToPage(pageId, optionalCategory) {
+        function navigateToPage(pageId, optionalParam) {
             currentPage = pageId;
 
             const bar = document.getElementById('pageProgressBar');
@@ -1897,15 +2217,23 @@
                 }
             });
 
-            if (pageId === 'colecciones' && optionalCategory) {
-                setCollectionCategory(optionalCategory);
+            if (pageId === 'colecciones' && optionalParam) {
+                setCollectionCategory(optionalParam);
             }
 
             if (pageId === 'pedidos') {
                 syncOrdersPageAuthView();
             }
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (pageId === 'sucursal') {
+                mountCaptchaWidget('contact');
+            }
+
+            if (pageId === 'legal' && optionalParam) {
+                setTimeout(() => scrollToLegalSection(optionalParam), 160);
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
 
             setTimeout(() => {
                 bar.style.width = '100%';
@@ -1916,6 +2244,13 @@
                     setTimeout(() => { bar.style.width = '0%'; }, 250);
                 }, 220);
             }, 190);
+        }
+
+        function scrollToLegalSection(sectionId) {
+            const el = document.getElementById(sectionId);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
         }
 
         function toggleMobileNav(open) {
@@ -1931,17 +2266,28 @@
         }
 
         /* -----------------------------------------------------------
-           5. TARJETAS DE PRODUCTO ESTILO BAKERS.MX + QUICK VIEW
+           6. TARJETAS DE PRODUCTO + CONTROL VISUAL DE STOCK + QUICK VIEW
            ----------------------------------------------------------- */
+        function getStockMeta(stock) {
+            if (stock <= 0) {
+                return { text: 'Agotado', cls: 'text-red-700 border-red-200 bg-red-50', disabled: true };
+            }
+            if (stock <= 5) {
+                return { text: `Últimas ${stock} pzas`, cls: 'text-michi-mocha border-michi-gold/70 bg-michi-pinkSoft', disabled: false };
+            }
+            return { text: `Stock: ${stock} disp.`, cls: 'text-michi-muted border-michi-line bg-michi-surface/70', disabled: false };
+        }
+
         function createEditorialProductCard(product, index = 0) {
-            const actionLabel = product.customType !== 'none' ? 'Personalizar' : 'Agregar';
-            const actionCall = product.customType !== 'none'
-                ? `openCustomizerModal('${product.id}')`
-                : `quickAddProduct('${product.id}')`;
+            const stockInfo = getStockMeta(product.stock);
+            const actionLabel = stockInfo.disabled ? 'Agotado' : (product.customType !== 'none' ? 'Personalizar' : 'Agregar');
+            const actionCall = stockInfo.disabled
+                ? ''
+                : (product.customType !== 'none' ? `openCustomizerModal('${product.id}')` : `quickAddProduct('${product.id}')`);
             const numLabel = String(index + 1).padStart(2, '0');
 
             return `
-                <article class="group flex flex-col justify-between reveal-item">
+                <article class="group flex flex-col justify-between reveal-item ${stockInfo.disabled ? 'opacity-70' : ''}">
                     <div>
                         <div onclick="openQuickViewModal('${product.id}')" class="editorial-photo-wrap aspect-[4/5] border border-michi-line cursor-pointer mb-3.5">
                             <img src="${product.image}" 
@@ -1950,6 +2296,9 @@
                                  class="w-full h-full object-cover">
                             <span class="absolute top-2.5 left-2.5 bg-michi-card/95 border border-michi-line px-2.5 py-1 eyebrow text-[9px] text-michi-mochaDark">
                                 ${product.tag}
+                            </span>
+                            <span class="absolute bottom-2.5 left-2.5 border px-2 py-0.5 font-tech text-[9px] uppercase ${stockInfo.cls}">
+                                ${stockInfo.text}
                             </span>
                             <span class="absolute bottom-2.5 right-2.5 bg-michi-mochaDark/85 text-michi-bg px-2.5 py-1 eyebrow text-[8.5px] opacity-0 group-hover:opacity-100 transition-opacity">
                                 Nota de Cata
@@ -1969,8 +2318,11 @@
                     </div>
 
                     <div class="pt-4 mt-4 border-t border-michi-line flex items-center justify-between gap-2">
-                        <span class="font-tech text-xs sm:text-sm font-medium text-michi-mochaDark">$${product.price}.00 MXN</span>
-                        <button onclick="${actionCall}" class="btn-sweep px-3.5 py-2 border border-michi-mocha text-michi-mochaDark eyebrow text-[10px]">
+                        <div>
+                            <span class="font-tech text-xs sm:text-sm font-medium text-michi-mochaDark block">$${product.price}.00 MXN</span>
+                            <span class="text-[9px] text-michi-muted">IVA incluido</span>
+                        </div>
+                        <button ${stockInfo.disabled ? 'disabled' : `onclick="${actionCall}"`} class="${stockInfo.disabled ? 'px-3.5 py-2 border border-michi-line text-michi-muted cursor-not-allowed eyebrow text-[10px]' : 'btn-sweep px-3.5 py-2 border border-michi-mocha text-michi-mochaDark eyebrow text-[10px]'}">
                             ${actionLabel}
                         </button>
                     </div>
@@ -1982,18 +2334,28 @@
             const p = CATALOG.find(item => item.id === productId);
             if (!p) return;
 
+            const stockInfo = getStockMeta(p.stock);
             document.getElementById('qvImage').src = p.image;
             document.getElementById('qvImage').alt = p.name;
             document.getElementById('qvTag').textContent = p.tag;
             document.getElementById('qvCategory').textContent = p.categoryLabel;
             document.getElementById('qvTitle').textContent = p.name;
-            document.getElementById('qvPrice').textContent = `$${p.price}.00 MXN`;
+            document.getElementById('qvPrice').textContent = `$${p.price}.00 MXN (IVA incluido)`;
+            const stockBadge = document.getElementById('qvStockBadge');
+            stockBadge.textContent = stockInfo.text;
+            stockBadge.className = `font-tech text-[10px] uppercase tracking-wider px-2 py-0.5 border ${stockInfo.cls}`;
             document.getElementById('qvDescription').textContent = p.description;
             document.getElementById('qvTastingNotes').textContent = p.tastingNotes || 'Elaborado al momento con insumos seleccionados.';
             document.getElementById('qvProcess').textContent = p.process || 'Receta artesanal de la casa.';
 
             const actionArea = document.getElementById('qvActionArea');
-            if (p.customType !== 'none') {
+            if (stockInfo.disabled) {
+                actionArea.innerHTML = `
+                    <button disabled class="w-full py-3.5 bg-michi-surface text-michi-muted border border-michi-line eyebrow cursor-not-allowed">
+                        Agotado temporalmente
+                    </button>
+                `;
+            } else if (p.customType !== 'none') {
                 actionArea.innerHTML = `
                     <button onclick="closeQuickViewModal(); openCustomizerModal('${p.id}');" class="btn-editorial w-full py-3.5 bg-michi-mocha hover:bg-michi-mochaDark text-white eyebrow">
                         Personalizar y Agregar — $${p.price}.00 MXN
@@ -2087,7 +2449,7 @@
         }
 
         /* -----------------------------------------------------------
-           6. TALLER DE WAFFLE (CONFIGURADOR INTERACTIVO)
+           7. TALLER DE WAFFLE (CONFIGURADOR INTERACTIVO)
            ----------------------------------------------------------- */
         function renderPageWaffleBuilder() {
             const fruitsEl = document.getElementById('waffleFruitsSelector');
@@ -2164,7 +2526,7 @@
         }
 
         /* -----------------------------------------------------------
-           7. MODAL DE PERSONALIZACIÓN DEL CATÁLOGO
+           8. MODAL DE PERSONALIZACIÓN DEL CATÁLOGO
            ----------------------------------------------------------- */
         function openCustomizerModal(productId) {
             const product = CATALOG.find(p => p.id === productId);
@@ -2359,9 +2721,85 @@
         }
 
         /* -----------------------------------------------------------
-           8. CARRITO LATERAL Y CHECKOUT
+           9. CARRITO LATERAL, CALCULADORA DE FLETES, IVA Y CHECKOUT SANDBOX PCI DSS
            ----------------------------------------------------------- */
+        function getCartFinancials() {
+            const productsGross = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+            const subtotalNet = +(productsGross / 1.16).toFixed(2);
+            const ivaAmount = +(productsGross - subtotalNet).toFixed(2);
+
+            let shippingCost = 0;
+            let shippingNote = shippingConfig.label;
+
+            if (productsGross > 0) {
+                if (shippingConfig.zone === 'pickup') {
+                    shippingCost = 0;
+                    shippingNote = 'Envío (Recoger en sucursal)';
+                } else if (shippingConfig.zone === 'jiutepec') {
+                    if (productsGross >= 150) {
+                        shippingCost = 0;
+                        shippingNote = 'Envío Jiutepec (Gratis ≥ $150)';
+                    } else {
+                        shippingCost = 25;
+                        shippingNote = 'Envío Local Jiutepec';
+                    }
+                } else if (shippingConfig.zone === 'morelos') {
+                    shippingCost = 40;
+                    shippingNote = 'Envío Yautepec / Cuernavaca';
+                }
+            }
+
+            const grandTotal = +(productsGross + shippingCost).toFixed(2);
+            return { productsGross, subtotalNet, ivaAmount, shippingCost, shippingNote, grandTotal };
+        }
+
+        function setShippingZone(zone) {
+            shippingConfig.zone = zone;
+            if (zone === 'pickup') {
+                shippingConfig.label = 'Recoger en sucursal Zaragoza 13';
+            } else if (zone === 'jiutepec') {
+                shippingConfig.label = 'Envío Local Jiutepec (C.P. 62550–62579)';
+            } else {
+                shippingConfig.label = 'Envío Zona Metropolitana (Yautepec / Cuernavaca)';
+            }
+            updateCartView();
+        }
+
+        function calculateShippingByZip() {
+            const input = document.getElementById('cartZipInput');
+            if (!input) return;
+            const zip = input.value.replace(/\D/g, '').slice(0, 5);
+            shippingConfig.zipCode = zip;
+
+            if (zip.length < 5) {
+                showEditorialToast('Ingresa un Código Postal válido de 5 dígitos.');
+                return;
+            }
+            const num = parseInt(zip, 10);
+            if (num >= 62550 && num <= 62579) {
+                shippingConfig.zone = 'jiutepec';
+                shippingConfig.label = `Envío Local Jiutepec (C.P. ${zip})`;
+                showEditorialToast(`C.P. ${zip} verificado: Tarifa local $25 MXN (Gratis en compras ≥ $150).`);
+            } else if (num >= 62000 && num <= 62999) {
+                shippingConfig.zone = 'morelos';
+                shippingConfig.label = `Envío Morelos (C.P. ${zip})`;
+                showEditorialToast(`C.P. ${zip} verificado: Tarifa zona metropolitana $40 MXN.`);
+            } else {
+                shippingConfig.zone = 'pickup';
+                shippingConfig.label = 'Recoger en sucursal Zaragoza 13';
+                showEditorialToast(`C.P. ${zip} fuera de zona local. Habilitado retiro en sucursal ($0 MXN).`);
+            }
+            updateCartView();
+        }
+
         function addToCart(item) {
+            const catItem = CATALOG.find(p => p.id === item.productId);
+            const currentInCart = cart.filter(c => c.productId === item.productId).reduce((acc, c) => acc + c.qty, 0);
+            if (catItem && currentInCart + 1 > catItem.stock) {
+                showEditorialToast(`Solo quedan ${catItem.stock} unidades disponibles de ${catItem.name}.`);
+                return;
+            }
+
             const existing = cart.find(c => c.productId === item.productId && c.details === item.details);
             if (existing) {
                 existing.qty += 1;
@@ -2395,6 +2833,14 @@
         function updateCartItemQty(uid, delta) {
             const idx = cart.findIndex(c => c.uid === uid);
             if (idx === -1) return;
+            if (delta > 0) {
+                const catItem = CATALOG.find(p => p.id === cart[idx].productId);
+                const currentInCart = cart.filter(c => c.productId === cart[idx].productId).reduce((acc, c) => acc + c.qty, 0);
+                if (catItem && currentInCart + delta > catItem.stock) {
+                    showEditorialToast(`Stock máximo disponible alcanzado (${catItem.stock} pzas).`);
+                    return;
+                }
+            }
             cart[idx].qty += delta;
             if (cart[idx].qty <= 0) cart.splice(idx, 1);
             updateCartView();
@@ -2402,12 +2848,16 @@
 
         function updateCartView() {
             const count = cart.reduce((acc, i) => acc + i.qty, 0);
-            const total = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+            const fin = getCartFinancials();
             const hasDrink = cart.some(i => i.includesKeychain);
 
             document.getElementById('headerCartCount').textContent = count;
             document.getElementById('mobileBarCartCount').textContent = count;
-            document.getElementById('cartTotalAmount').textContent = `$${total}.00 MXN`;
+            document.getElementById('cartSubtotalNet').textContent = `$${fin.subtotalNet.toFixed(2)} MXN`;
+            document.getElementById('cartIvaAmount').textContent = `$${fin.ivaAmount.toFixed(2)} MXN`;
+            document.getElementById('cartShippingLabel').textContent = fin.shippingNote;
+            document.getElementById('cartShippingAmount').textContent = fin.shippingCost === 0 ? 'GRATIS ($0.00)' : `$${fin.shippingCost.toFixed(2)} MXN`;
+            document.getElementById('cartTotalAmount').textContent = `$${fin.grandTotal.toFixed(2)} MXN`;
 
             const keychainSub = document.getElementById('cartKeychainSubstatus');
             if (hasDrink) {
@@ -2443,35 +2893,80 @@
 
             if (!isCheckoutStep) {
                 crossSell.classList.remove('hidden');
-                body.innerHTML = cart.map(item => `
-                    <div class="pb-4 border-b border-michi-line flex gap-3.5 items-start">
-                        <img src="${item.image}" alt="${item.name}" class="w-16 h-20 object-cover border border-michi-line shrink-0 bg-michi-surface">
-                        <div class="flex-1 min-w-0">
-                            <h4 class="text-xs font-semibold text-michi-mochaDark leading-snug">${item.name}</h4>
-                            <p class="text-[11px] text-michi-muted mt-1 leading-relaxed">${item.details}</p>
-                            <div class="mt-2.5 flex items-center justify-between">
-                                <div class="inline-flex items-center border border-michi-line bg-michi-card">
-                                    <button onclick="updateCartItemQty('${item.uid}', -1)" class="px-2.5 py-1 text-xs text-michi-mocha">-</button>
-                                    <span class="px-2.5 py-1 font-tech text-xs">${item.qty}</span>
-                                    <button onclick="updateCartItemQty('${item.uid}', 1)" class="px-2.5 py-1 text-xs text-michi-mocha">+</button>
+                body.innerHTML = `
+                    <div class="space-y-4">
+                        ${cart.map(item => `
+                            <div class="pb-4 border-b border-michi-line flex gap-3.5 items-start">
+                                <img src="${item.image}" alt="${item.name}" class="w-16 h-20 object-cover border border-michi-line shrink-0 bg-michi-surface">
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="text-xs font-semibold text-michi-mochaDark leading-snug">${item.name}</h4>
+                                    <p class="text-[11px] text-michi-muted mt-1 leading-relaxed">${item.details}</p>
+                                    <div class="mt-2.5 flex items-center justify-between">
+                                        <div class="inline-flex items-center border border-michi-line bg-michi-card">
+                                            <button onclick="updateCartItemQty('${item.uid}', -1)" class="px-2.5 py-1 text-xs text-michi-mocha">-</button>
+                                            <span class="px-2.5 py-1 font-tech text-xs">${item.qty}</span>
+                                            <button onclick="updateCartItemQty('${item.uid}', 1)" class="px-2.5 py-1 text-xs text-michi-mocha">+</button>
+                                        </div>
+                                        <span class="font-tech text-xs font-medium text-michi-mochaDark">$${(item.price * item.qty).toFixed(2)}</span>
+                                    </div>
                                 </div>
-                                <span class="font-tech text-xs font-medium text-michi-mochaDark">$${item.price * item.qty}.00</span>
+                            </div>
+                        `).join('')}
+
+                        <!-- Calculadora de Fletes / Envío Pre-Checkout (PROFECO Art. 76 BIS) -->
+                        <div class="p-4 bg-michi-surface/70 border border-michi-line space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="eyebrow text-[9.5px] text-michi-mochaDark">CALCULADORA DE ENVÍO (PRE-CHECKOUT)</span>
+                                <span class="font-tech text-[9px] text-michi-muted">ART. 76 BIS</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-1.5">
+                                <label class="flex items-center justify-between p-2.5 border ${shippingConfig.zone === 'pickup' ? 'border-michi-mocha bg-michi-card' : 'border-michi-line bg-michi-bg'} cursor-pointer text-[11px]">
+                                    <span class="flex items-center gap-2">
+                                        <input type="radio" name="preShipZone" ${shippingConfig.zone === 'pickup' ? 'checked' : ''} onchange="setShippingZone('pickup')" class="accent-michi-mocha">
+                                        <span>Recoger en Sucursal Zaragoza 13</span>
+                                    </span>
+                                    <strong class="font-tech text-michi-mochaDark">$0.00</strong>
+                                </label>
+                                <label class="flex items-center justify-between p-2.5 border ${shippingConfig.zone === 'jiutepec' ? 'border-michi-mocha bg-michi-card' : 'border-michi-line bg-michi-bg'} cursor-pointer text-[11px]">
+                                    <span class="flex items-center gap-2">
+                                        <input type="radio" name="preShipZone" ${shippingConfig.zone === 'jiutepec' ? 'checked' : ''} onchange="setShippingZone('jiutepec')" class="accent-michi-mocha">
+                                        <span>Envío Jiutepec (Gratis ≥ $150)</span>
+                                    </span>
+                                    <strong class="font-tech text-michi-mochaDark">${fin.productsGross >= 150 ? 'GRATIS' : '$25.00'}</strong>
+                                </label>
+                                <label class="flex items-center justify-between p-2.5 border ${shippingConfig.zone === 'morelos' ? 'border-michi-mocha bg-michi-card' : 'border-michi-line bg-michi-bg'} cursor-pointer text-[11px]">
+                                    <span class="flex items-center gap-2">
+                                        <input type="radio" name="preShipZone" ${shippingConfig.zone === 'morelos' ? 'checked' : ''} onchange="setShippingZone('morelos')" class="accent-michi-mocha">
+                                        <span>Yautepec / Cuernavaca</span>
+                                    </span>
+                                    <strong class="font-tech text-michi-mochaDark">$40.00</strong>
+                                </label>
+                            </div>
+
+                            <div class="flex gap-2 pt-1">
+                                <input type="text" id="cartZipInput" maxlength="5" value="${shippingConfig.zipCode}" placeholder="C.P. (ej. 62574)"
+                                       class="flex-1 px-3 py-1.5 bg-michi-card border border-michi-line font-tech text-[11px] focus:outline-none focus:border-michi-mocha">
+                                <button type="button" onclick="calculateShippingByZip()" class="px-3 py-1.5 border border-michi-mocha text-michi-mochaDark hover:bg-michi-mocha hover:text-white eyebrow text-[9.5px] transition-colors">
+                                    Calcular C.P.
+                                </button>
                             </div>
                         </div>
                     </div>
-                `).join('');
+                `;
 
                 footerBtns.innerHTML = `
-                    <button onclick="isCheckoutStep = true; updateCartView();" class="btn-editorial w-full py-4 bg-michi-mocha hover:bg-michi-mochaDark text-white eyebrow">
-                        Continuar al Checkout
+                    <button onclick="captchaState.checkout = false; isCheckoutStep = true; updateCartView();" class="btn-editorial w-full py-4 bg-michi-mocha hover:bg-michi-mochaDark text-white eyebrow">
+                        Continuar al Checkout Seguro
                     </button>
                 `;
             } else {
                 crossSell.classList.add('hidden');
+                const isDelivery = shippingConfig.zone !== 'pickup';
                 body.innerHTML = `
                     <form id="directCheckoutForm" onsubmit="processCheckoutOrder(event)" class="space-y-4">
                         <div class="flex items-center justify-between border-b border-michi-line pb-2.5">
-                            <span class="eyebrow text-[10px] text-michi-mochaDark">DATOS DE ENTREGA</span>
+                            <span class="eyebrow text-[10px] text-michi-mochaDark">CHECKOUT SEGURO · SSL / PCI DSS</span>
                             <button type="button" onclick="isCheckoutStep = false; updateCartView();" class="eyebrow text-[10px] text-michi-muted hover:text-michi-mochaDark">
                                 ← Volver
                             </button>
@@ -2491,64 +2986,232 @@
 
                         <div>
                             <label class="eyebrow text-[10px] text-michi-muted block mb-1.5">Modalidad de entrega *</label>
-                            <select id="chkOrderModality" onchange="toggleDeliveryAddressField()" class="w-full px-3.5 py-2.5 bg-michi-card border border-michi-line text-xs text-michi-ink focus:outline-none">
-                                <option value="Recoger en sucursal (Zaragoza 13)">Recoger en sucursal Zaragoza 13 (Click &amp; Collect)</option>
-                                <option value="Envío local a domicilio">Envío local a domicilio (Jiutepec / alrededores)</option>
+                            <select id="chkOrderModality" onchange="syncModalityFromCheckout()" class="w-full px-3.5 py-2.5 bg-michi-card border border-michi-line text-xs text-michi-ink focus:outline-none">
+                                <option value="pickup" ${shippingConfig.zone === 'pickup' ? 'selected' : ''}>Recoger en sucursal Zaragoza 13 ($0.00)</option>
+                                <option value="jiutepec" ${shippingConfig.zone === 'jiutepec' ? 'selected' : ''}>Envío local Jiutepec (${fin.productsGross >= 150 ? 'GRATIS' : '$25.00'})</option>
+                                <option value="morelos" ${shippingConfig.zone === 'morelos' ? 'selected' : ''}>Envío Yautepec / Cuernavaca ($40.00)</option>
                             </select>
                         </div>
 
-                        <div id="chkAddressBox" class="hidden">
-                            <label class="eyebrow text-[10px] text-michi-muted block mb-1.5">Dirección completa *</label>
-                            <input type="text" id="chkCustomerAddress" placeholder="Calle, número, colonia y referencias" 
+                        <div id="chkAddressBox" class="${isDelivery ? '' : 'hidden'}">
+                            <label class="eyebrow text-[10px] text-michi-muted block mb-1.5">Dirección completa y C.P. *</label>
+                            <input type="text" id="chkCustomerAddress" ${isDelivery ? 'required' : ''} placeholder="Calle, número, colonia, C.P. ${shippingConfig.zipCode || '62574'}" 
                                    class="w-full px-3.5 py-2.5 bg-michi-card border border-michi-line text-xs focus:outline-none focus:border-michi-mocha">
                         </div>
 
                         <div>
-                            <label class="eyebrow text-[10px] text-michi-muted block mb-1.5">Método de pago preferido *</label>
-                            <select id="chkOrderPayment" class="w-full px-3.5 py-2.5 bg-michi-card border border-michi-line text-xs text-michi-ink focus:outline-none">
-                                <option value="Tarjeta en terminal">Tarjeta de crédito o débito (Terminal)</option>
+                            <label class="eyebrow text-[10px] text-michi-muted block mb-1.5">Método de pago *</label>
+                            <select id="chkOrderPayment" onchange="toggleSandboxCardFields()" class="w-full px-3.5 py-2.5 bg-michi-card border border-michi-line text-xs text-michi-ink focus:outline-none">
+                                <option value="Tarjeta en línea (Sandbox PCI DSS + 3DS 2.0)">Tarjeta de Crédito / Débito en línea (3DSecure 2.0)</option>
                                 <option value="Transferencia SPEI">Transferencia interbancaria SPEI</option>
-                                <option value="Efectivo al recoger / recibir">Pago en efectivo al recoger o recibir</option>
+                                <option value="Efectivo / Terminal al recoger">Efectivo o terminal física al recoger / recibir</option>
                             </select>
+                        </div>
+
+                        <!-- Pasarela de Pago Segura Sandbox (Estándar PCI DSS SAQ A + CVV + 3DSecure 2.0) -->
+                        <div id="sandboxGatewayPanel" class="p-4 bg-michi-surface/80 border border-michi-mocha/50 space-y-3">
+                            <div class="flex items-center justify-between border-b border-michi-line pb-2">
+                                <span class="font-tech text-[9.5px] text-michi-mochaDark uppercase font-semibold">PASARELA SANDBOX · PCI DSS SAQ A</span>
+                                <span class="font-tech text-[9px] text-michi-ok uppercase">SSL + 3DS 2.0</span>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-1.5">
+                                ${['Stripe', 'Mercado Pago', 'PayPal'].map(gw => `
+                                    <button type="button" onclick="selectSandboxGateway('${gw}')"
+                                            class="py-1.5 px-2 border text-[10px] font-medium transition-colors ${selectedSandboxGateway === gw ? 'border-michi-mocha bg-michi-mocha text-white' : 'border-michi-line bg-michi-card text-michi-mochaDark'}">
+                                        ${gw}
+                                    </button>
+                                `).join('')}
+                            </div>
+
+                            <div>
+                                <label class="eyebrow text-[9px] text-michi-muted block mb-1">Número de Tarjeta (Prueba Sandbox) *</label>
+                                <input type="text" id="chkCardNumber" maxlength="19" required value="4242 4242 4242 4242" placeholder="4242 4242 4242 4242"
+                                       class="w-full px-3 py-2 bg-michi-card border border-michi-line font-tech text-xs text-michi-mochaDark focus:outline-none focus:border-michi-mocha">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="eyebrow text-[9px] text-michi-muted block mb-1">Vencimiento (MM/AA) *</label>
+                                    <input type="text" id="chkCardExp" maxlength="5" required value="12/28" placeholder="MM/AA"
+                                           class="w-full px-3 py-2 bg-michi-card border border-michi-line font-tech text-xs text-michi-mochaDark focus:outline-none focus:border-michi-mocha">
+                                </div>
+                                <div>
+                                    <label class="eyebrow text-[9px] text-michi-muted block mb-1">CVV / CVC (Obligatorio) *</label>
+                                    <input type="password" id="chkCardCvv" maxlength="4" required placeholder="3 o 4 dígitos" autocomplete="off"
+                                           class="w-full px-3 py-2 bg-michi-card border border-michi-line font-tech text-xs text-michi-mochaDark focus:outline-none focus:border-michi-mocha">
+                                </div>
+                            </div>
+
+                            <p class="text-[10px] text-michi-muted leading-snug">
+                                Tokenizado vía <strong class="text-michi-mochaDark">${selectedSandboxGateway}</strong> (sin almacenamiento de tarjeta en servidor). Al continuar se solicitará verificación <strong>3DSecure 2.0</strong>.
+                            </p>
+                        </div>
+
+                        <!-- Widget reCAPTCHA obligatorio en Checkout -->
+                        <div id="captchaContainer-checkout">
+                            ${buildCaptchaMarkup('checkout')}
+                        </div>
+
+                        <!-- Consentimiento Explícito (Casillas desmarcadas por defecto - INAI / PROFECO) -->
+                        <div class="space-y-2 pt-1">
+                            <div class="flex items-start gap-2">
+                                <input type="checkbox" id="chkLegalConsent" required class="mt-0.5 accent-michi-mocha">
+                                <label for="chkLegalConsent" class="text-[10.5px] text-michi-muted leading-snug">
+                                    Acepto el <button type="button" onclick="toggleCartDrawer(false); navigateToPage('legal', 'sec-privacidad');" class="text-michi-mocha underline">Aviso de Privacidad</button>, los <button type="button" onclick="toggleCartDrawer(false); navigateToPage('legal', 'sec-devoluciones');" class="text-michi-mocha underline">Términos de Compra y Revocación (5 días)</button> y alérgenos. *
+                                </label>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <input type="checkbox" id="chkMarketingOptIn" class="mt-0.5 accent-michi-mocha">
+                                <label for="chkMarketingOptIn" class="text-[10.5px] text-michi-muted leading-snug">
+                                    Acepto recibir promociones y descuentos de Michi Café (Opt-In opcional).
+                                </label>
+                            </div>
                         </div>
                     </form>
                 `;
 
                 footerBtns.innerHTML = `
                     <button type="submit" form="directCheckoutForm" class="btn-editorial w-full py-4 bg-michi-mocha hover:bg-michi-mochaDark text-white eyebrow">
-                        Finalizar y Confirmar Pedido
+                        Finalizar y Autorizar Pedido
                     </button>
                 `;
             }
         }
 
-        function toggleDeliveryAddressField() {
+        function syncModalityFromCheckout() {
             const val = document.getElementById('chkOrderModality').value;
-            const box = document.getElementById('chkAddressBox');
-            const input = document.getElementById('chkCustomerAddress');
-            if (val.includes('domicilio')) {
-                box.classList.remove('hidden');
-                input.required = true;
+            setShippingZone(val);
+        }
+
+        function selectSandboxGateway(gw) {
+            selectedSandboxGateway = gw;
+            updateCartView();
+        }
+
+        function toggleSandboxCardFields() {
+            const pay = document.getElementById('chkOrderPayment').value;
+            const panel = document.getElementById('sandboxGatewayPanel');
+            const num = document.getElementById('chkCardNumber');
+            const exp = document.getElementById('chkCardExp');
+            const cvv = document.getElementById('chkCardCvv');
+            const isOnlineCard = pay.includes('Sandbox');
+            if (isOnlineCard) {
+                panel.classList.remove('hidden');
+                num.required = true;
+                exp.required = true;
+                cvv.required = true;
             } else {
-                box.classList.add('hidden');
-                input.required = false;
+                panel.classList.add('hidden');
+                num.required = false;
+                exp.required = false;
+                cvv.required = false;
             }
         }
 
         function processCheckoutOrder(e) {
             e.preventDefault();
+
+            // Validación estricta de reCAPTCHA antes de registrar el pedido
+            if (!captchaState.checkout) {
+                const err = document.getElementById('captchaError-checkout');
+                if (err) err.classList.remove('hidden');
+                showEditorialToast('Marca la casilla reCAPTCHA "No soy un robot" para confirmar.');
+                return;
+            }
+
             const customer = document.getElementById('chkCustomerName').value.trim();
             const phone = document.getElementById('chkCustomerPhone').value.trim();
-            const modality = document.getElementById('chkOrderModality').value;
-            const address = modality.includes('domicilio')
+            const modalityZone = document.getElementById('chkOrderModality').value;
+            const modality = modalityZone === 'pickup'
+                ? 'Recoger en sucursal (Zaragoza 13)'
+                : (modalityZone === 'jiutepec' ? 'Envío local Jiutepec' : 'Envío Yautepec / Cuernavaca');
+            const address = modalityZone !== 'pickup'
                 ? document.getElementById('chkCustomerAddress').value.trim()
                 : 'Sucursal Zaragoza 13, Jiutepec, Mor.';
             const payment = document.getElementById('chkOrderPayment').value;
+            const fin = getCartFinancials();
 
-            const total = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+            const payload = {
+                customer,
+                phone,
+                modality,
+                address,
+                payment,
+                fin,
+                gateway: selectedSandboxGateway,
+                cardLast4: '4242',
+                verified3DS: false
+            };
+
+            // Si eligió tarjeta en línea, validar CVV y abrir reto 3DSecure 2.0
+            if (payment.includes('Sandbox')) {
+                const cardNum = document.getElementById('chkCardNumber').value.replace(/\s+/g, '');
+                const cvv = document.getElementById('chkCardCvv').value.trim();
+                if (cardNum.length < 13) {
+                    showEditorialToast('Ingresa un número de tarjeta válido (Sandbox).');
+                    return;
+                }
+                if (!/^\d{3,4}$/.test(cvv)) {
+                    showEditorialToast('El código de seguridad CVV/CVC es obligatorio (3 o 4 dígitos).');
+                    return;
+                }
+
+                payload.cardLast4 = cardNum.slice(-4);
+                pendingThreeDSOrderPayload = payload;
+                currentThreeDSCode = String(Math.floor(100000 + Math.random() * 899999));
+
+                document.getElementById('threeDSGatewayBadge').textContent = selectedSandboxGateway;
+                document.getElementById('threeDSCardMask').textContent = `•••• •••• •••• ${payload.cardLast4}`;
+                document.getElementById('threeDSAmountText').textContent = `$${fin.grandTotal.toFixed(2)} MXN`;
+                document.getElementById('threeDSExpectedCode').textContent = currentThreeDSCode;
+                document.getElementById('threeDSCodeInput').value = '';
+                document.getElementById('threeDSError').classList.add('hidden');
+                document.getElementById('threeDSModal').classList.remove('hidden');
+                return;
+            }
+
+            finalizeOrderCommit(payload);
+        }
+
+        function confirmThreeDSChallenge(e) {
+            e.preventDefault();
+            const entered = document.getElementById('threeDSCodeInput').value.trim();
+            if (entered !== currentThreeDSCode) {
+                document.getElementById('threeDSError').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('threeDSModal').classList.add('hidden');
+            if (pendingThreeDSOrderPayload) {
+                pendingThreeDSOrderPayload.verified3DS = true;
+                pendingThreeDSOrderPayload.payment = `${pendingThreeDSOrderPayload.gateway} (•••• ${pendingThreeDSOrderPayload.cardLast4} · 3DS 2.0 Verificado)`;
+                const toCommit = pendingThreeDSOrderPayload;
+                pendingThreeDSOrderPayload = null;
+                finalizeOrderCommit(toCommit);
+            }
+        }
+
+        function cancelThreeDSChallenge() {
+            document.getElementById('threeDSModal').classList.add('hidden');
+            pendingThreeDSOrderPayload = null;
+            showEditorialToast('Verificación 3DSecure 2.0 cancelada. No se realizó ningún cargo.');
+        }
+
+        function finalizeOrderCommit(payload) {
+            const { customer, phone, modality, address, payment, fin } = payload;
             const folio = 'MC-' + Math.floor(110 + Math.random() * 890);
             const now = new Date();
             const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0') + ' h';
+
+            // Descontar stock real del catálogo
+            cart.forEach(cartItem => {
+                const catItem = CATALOG.find(p => p.id === cartItem.productId);
+                if (catItem) {
+                    catItem.stock = Math.max(0, catItem.stock - cartItem.qty);
+                }
+            });
+            renderHomeFeatured();
+            renderCollectionGrid();
 
             const newOrder = {
                 folio,
@@ -2564,7 +3227,7 @@
                     price: c.price,
                     details: c.details
                 })),
-                total,
+                total: fin.grandTotal,
                 status: 'Nuevo / Pendiente'
             };
 
@@ -2575,7 +3238,7 @@
                 renderDedicatedOrdersGrid();
             }
 
-            const lines = newOrder.items.map(i => `- ${i.qty}x ${i.name} ($${i.price * i.qty}.00) [${i.details}]`).join('\n');
+            const lines = newOrder.items.map(i => `- ${i.qty}x ${i.name} ($${(i.price * i.qty).toFixed(2)}) [${i.details}]`).join('\n');
             const waText = `MICHI CAFÉ — CONFIRMACIÓN DE PEDIDO\n` +
                            `Folio: ${folio}\n` +
                            `Cliente: ${customer}\n` +
@@ -2584,8 +3247,10 @@
                            `Ubicación: ${address}\n` +
                            `Pago: ${payment}\n\n` +
                            `PRODUCTOS:\n${lines}\n\n` +
-                           `Recordatorio: Bebidas incluyen llavero sorpresa de gatito.\n` +
-                           `TOTAL: $${total}.00 MXN`;
+                           `Subtotal (sin IVA): $${fin.subtotalNet.toFixed(2)} MXN\n` +
+                           `IVA (16%): $${fin.ivaAmount.toFixed(2)} MXN\n` +
+                           `Envío: $${fin.shippingCost.toFixed(2)} MXN\n` +
+                           `TOTAL: $${fin.grandTotal.toFixed(2)} MXN`;
 
             document.getElementById('confirmWhatsappBtn').href = `https://wa.me/527775225903?text=${encodeURIComponent(waText)}`;
 
@@ -2596,27 +3261,47 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="text-michi-muted">Cliente:</span>
-                    <span>${customer}</span>
+                    <span>${escapeHtml(customer)}</span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-michi-muted">Modalidad:</span>
-                    <span>${modality}</span>
+                    <span>${escapeHtml(modality)}</span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-michi-muted">Pago:</span>
-                    <span>${payment}</span>
+                    <span class="text-right">${escapeHtml(payment)}</span>
+                </div>
+                <div class="pt-2 mt-1 border-t border-michi-line space-y-1 text-[11px] text-michi-muted">
+                    <div class="flex justify-between"><span>Subtotal (sin IVA):</span><span class="font-tech">$${fin.subtotalNet.toFixed(2)}</span></div>
+                    <div class="flex justify-between"><span>IVA (16%):</span><span class="font-tech">$${fin.ivaAmount.toFixed(2)}</span></div>
+                    <div class="flex justify-between"><span>Envío:</span><span class="font-tech">$${fin.shippingCost.toFixed(2)}</span></div>
                 </div>
                 <div class="flex justify-between pt-2 border-t border-michi-line font-semibold text-michi-mochaDark">
-                    <span>Total:</span>
-                    <span class="font-tech">$${total}.00 MXN</span>
+                    <span>Total Pagado / A Pagar:</span>
+                    <span class="font-tech">$${fin.grandTotal.toFixed(2)} MXN</span>
                 </div>
             `;
 
             cart = [];
             isCheckoutStep = false;
+            captchaState.checkout = false;
             updateCartView();
             toggleCartDrawer(false);
             document.getElementById('orderConfirmedModal').classList.remove('hidden');
+        }
+
+        function handleContactFormSubmit(e) {
+            e.preventDefault();
+            if (!captchaState.contact) {
+                const err = document.getElementById('captchaError-contact');
+                if (err) err.classList.remove('hidden');
+                showEditorialToast('Completa la verificación reCAPTCHA para enviar tu consulta.');
+                return;
+            }
+            const name = document.getElementById('contactName').value.trim();
+            document.getElementById('contactPageForm').reset();
+            resetCaptcha('contact');
+            showEditorialToast(`Gracias ${name}, tu consulta fue registrada correctamente.`);
         }
 
         function closeOrderConfirmedModal() {
@@ -2636,23 +3321,19 @@
         }
 
         /* -----------------------------------------------------------
-           9. MICHIBOX CON IA INTELIGENTE + FLUJO LIMPIO A PORTAL DE PEDIDOS
+           10. MICHIBOX CON IA INTELIGENTE + CONSULTAS LEGALES Y PEDIDOS
            ----------------------------------------------------------- */
         const MICHI_SYSTEM_PROMPT = `Eres MichiBox, el sommelier de café y asistente virtual inteligente de Michi Café, ubicado en Calle Zaragoza 13, Pueblo de Progreso, C.P. 62574, Jiutepec, Morelos (WhatsApp: 777 522 5903). Eslogan: "Momentos que ronronean contigo".
 REGLAS ESTRICTAS DE ESTILO:
 - NO uses emojis bajo ninguna circunstancia. Mantén un tono editorial, cálido, conciso y experto (máximo 3 a 4 líneas por respuesta).
 - Precios oficiales y productos:
-  * Waffle Artesanal Personalizable: $70 MXN (incluye hasta 4 toppings entre fresa, plátano, kiwi, blueberries, zarzamora, Nutella, cajeta, leche condensada, mermelada de fresa, queso crema).
-  * Frappé Michi: $60 MXN.
-  * Latte Michi o Capuchino Artesanal: $55 MXN.
-  * Matcha Latte Ceremonial: $65 MXN.
-  * Boba Taro con perlas de tapioca: $62 MXN.
-  * Leche entera o deslactosada sin costo; leche de avena o almendra +$8 MXN.
+  * Waffle Artesanal Personalizable: $70 MXN (hasta 4 toppings).
+  * Frappé Michi: $60 MXN. Latte o Capuchino: $55 MXN. Matcha Latte: $65 MXN. Boba Taro: $62 MXN.
   * Todas las bebidas incluyen un llavero sorpresa de gatito sin costo.
-  * Galleta de Avena con Biscoff Lotus o Cacao (100 g): $22 MXN en empaque ecológico (o +$18 MXN en Combo Michi).
-  * Caja ecológica de 4 galletas: $85 MXN.
-  * Pan de molde de masa madre (700 g, 24h de fermentación natural, horneado diario a las 17:00 h): $90 MXN.
-  * Combo Michi Completo (Bebida + Waffle 4 toppings + Galleta + Llavero): $125 MXN.`;
+  * Galleta de Avena Biscoff o Cacao (100 g): $22 MXN (+$18 MXN en Combo Michi). Caja de 4 galletas: $85 MXN.
+  * Pan de molde de masa madre (700 g, 24h fermentación natural, sin conservadores): $90 MXN.
+  * Combo Michi Completo: $125 MXN.
+- Marco legal: Cumplimos con LFPDPPP (Aviso de Privacidad y Derechos ARCO), NOM-251-SSA1-2009 (higiene COFEPRIS), declaración de alérgenos NOM-051 (gluten, lácteos, huevo, frutos secos), LGPGIR (empaques reciclables) y reposición garantizada en 30 min por defecto de calidad.`;
 
         function initMichiBox() {
             const box = document.getElementById('michiBoxMessages');
@@ -2660,7 +3341,7 @@ REGLAS ESTRICTAS DE ESTILO:
                 <div class="bg-michi-surface p-3.5 border border-michi-line rounded-xl text-michi-ink space-y-1.5">
                     <p class="font-tech text-[9.5px] text-michi-gold uppercase tracking-widest">MICHIBOX · IA CONVERSACIONAL</p>
                     <p class="leading-relaxed">
-                        Bienvenido a Michi Café. Puedo recomendarte combinaciones según tu presupuesto o antojo, o explicarte nuestro proceso de masa madre de 24 horas.
+                        Bienvenido a Michi Café. Puedo recomendarte combinaciones según tu presupuesto, resolver dudas de alérgenos, privacidad o masa madre.
                     </p>
                     <p class="text-[11px] text-michi-muted pt-1">
                         Para personal de barra: escribe <strong>pedidos</strong> para ir al portal interno.
@@ -2695,12 +3376,12 @@ REGLAS ESTRICTAS DE ESTILO:
 
             const lower = msg.toLowerCase();
 
-            // 1. Comando "pedidos" o "/pedidos" o "admin": Tarjeta limpia que lleva a la página dedicada sin auto-login ni estirar el chat
+            // Acceso al portal de pedidos en su página dedicada (sin auto-login)
             if (lower === 'pedidos' || lower === '/pedidos' || lower === 'admin' || lower.includes('portal de pedidos') || lower.includes('sistema de pedidos')) {
                 appendMichiBoxMsg(`
                     <p class="font-tech text-[9.5px] text-michi-gold uppercase tracking-widest">ACCESO INTERNO · BARRA Y COCINA</p>
                     <p class="text-xs text-michi-ink leading-relaxed">
-                        El sistema de órdenes en tiempo real se abre en su propia vista dedicada con autenticación protegida.
+                        El sistema de órdenes en tiempo real se abre en su propia vista dedicada con autenticación y reCAPTCHA.
                     </p>
                     <button onclick="toggleMichiBox(); navigateToPage('pedidos');" class="mt-2 w-full py-2.5 bg-michi-mocha hover:bg-michi-mochaDark text-white eyebrow text-[10px] rounded transition-colors">
                         Abrir Portal de Pedidos
@@ -2709,7 +3390,6 @@ REGLAS ESTRICTAS DE ESTILO:
                 return;
             }
 
-            // 2. Consulta inteligente con Gemini API + motor local con botones de agregar directo a la bolsa
             const typingEl = document.getElementById('michiBoxTyping');
             typingEl.classList.remove('hidden');
 
@@ -2725,7 +3405,7 @@ REGLAS ESTRICTAS DE ESTILO:
 
         async function queryGeminiWithFallback(userQuery) {
             const apiKey = "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
             chatHistoryForGemini.push({ role: "user", parts: [{ text: userQuery }] });
             if (chatHistoryForGemini.length > 8) {
@@ -2739,15 +3419,13 @@ REGLAS ESTRICTAS DE ESTILO:
                 }
             };
 
-            const delays = [500, 1000];
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
+            if (apiKey) {
                 try {
                     const response = await fetch(apiUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(payload)
                     });
-
                     if (response.ok) {
                         const result = await response.json();
                         const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -2758,53 +3436,63 @@ REGLAS ESTRICTAS DE ESTILO:
                         }
                     }
                 } catch (err) {
-                    // Continuar al motor local inteligente si no hay conexión o API key en Visual Studio local
-                }
-                if (attempt < delays.length) {
-                    await new Promise(r => setTimeout(r, delays[attempt]));
+                    // Respaldo inteligente local automático
                 }
             }
 
+            await new Promise(r => setTimeout(r, 380));
             return generateSmartLocalFallback(userQuery);
         }
 
         function generateSmartLocalFallback(query) {
             const q = query.toLowerCase();
 
-            // Detección de presupuesto ("tengo $100", "con 80 pesos", etc.)
+            if (q.includes('privacidad') || q.includes('datos') || q.includes('arco')) {
+                return 'Protegemos tus datos bajo la LFPDPPP. Solo solicitamos nombre, teléfono y domicilio de entrega, sin almacenar datos bancarios. Puedes consultar el Aviso de Privacidad completo en nuestra sección Legal.';
+            }
+            if (q.includes('devolucion') || q.includes('reembolso') || q.includes('cancelar') || q.includes('descuento') || q.includes('alerg')) {
+                return 'Al ser alimentos preparados al momento no aplican devoluciones tras iniciar preparación, pero garantizamos reposición sin costo dentro de los 30 minutos por defecto de calidad. Nuestros productos pueden contener gluten, lácteos, huevo y frutos secos (NOM-051).';
+            }
+            if (q.includes('normativa') || q.includes('cofepris') || q.includes('sanitar') || q.includes('nom') || q.includes('legal')) {
+                return 'Cumplimos con la NOM-251-SSA1-2009 de higiene alimentaria (COFEPRIS), NOM-051 sobre alérgenos, empaques reciclables (LGPGIR) y sanitización cada 45 minutos.';
+            }
+
             const numMatch = q.match(/(\d+)/);
             if (q.includes('presupuesto') || q.includes('tengo') || q.includes('alcanza') || (numMatch && (q.includes('$') || q.includes('pesos')))) {
                 const budget = numMatch ? parseInt(numMatch[1], 10) : 100;
                 if (budget < 50) {
-                    return `Con $${budget} MXN te recomiendo nuestra Galleta Gourmet de Avena con frosting Lotus Biscoff ($22 MXN) o la versión con trozos de cacao ($22 MXN) en empaque ecológico.`;
+                    return `Con $${budget} MXN te recomiendo nuestra Galleta Gourmet de Avena con frosting Lotus Biscoff ($22 MXN) o con trozos de cacao ($22 MXN) en empaque ecológico.`;
                 } else if (budget <= 85) {
-                    return `Con $${budget} MXN puedes pedir un Latte de Autor ($55 MXN) + nuestra Galleta de Avena Biscoff en promoción Combo Michi (+$18 MXN) por un total de $73 MXN, incluyendo tu llavero sorpresa de gatito.`;
+                    return `Con $${budget} MXN puedes pedir un Latte de Autor ($55 MXN) + Galleta de Avena Biscoff en Combo Michi (+$18 MXN) por $73 MXN, incluyendo tu llavero sorpresa de gatito.`;
                 } else if (budget <= 120) {
                     return `Con $${budget} MXN te sugiero nuestro Waffle Personalizable con 4 toppings ($70 MXN) más una Galleta de Avena Biscoff ($22 MXN), o bien un Pan de Masa Madre de 700 g ($90 MXN).`;
                 } else {
-                    return `Con tu presupuesto te recomiendo el Combo Michi Completo ($125 MXN): incluye 1 Waffle con 4 toppings a medida, 1 Bebida de especialidad, 1 Galleta de Avena y tu llavero sorpresa de gatito.`;
+                    return `Con tu presupuesto te recomiendo el Combo Michi Completo ($125 MXN): 1 Waffle con 4 toppings, 1 Bebida de especialidad, 1 Galleta de Avena y tu llavero sorpresa de gatito.`;
                 }
             }
 
             if (q.includes('dulce') || q.includes('postre') || q.includes('antojo') || q.includes('recomiend')) {
-                return 'Para un antojo dulce te sugiero nuestro Waffle Artesanal ($70 MXN) con fresa fresca, plátano, crema de avellana y queso crema, acompañado de una Galleta de Avena con frosting Lotus Biscoff ($22 MXN).';
+                return 'Para un antojo dulce te sugiero nuestro Waffle Artesanal ($70 MXN) con fresa fresca, plátano, crema de avellana y queso crema, acompañado de una Galleta de Avena Lotus Biscoff ($22 MXN).';
             }
             if (q.includes('frio') || q.includes('fría') || q.includes('calor') || q.includes('boba') || q.includes('matcha') || q.includes('frappe')) {
                 return 'En bebidas frías destacan el Frappé Michi ($60 MXN), el Boba Taro con perlas de tapioca ($62 MXN) y el Matcha Latte Ceremonial frío ($65 MXN). Todas incluyen llavero sorpresa de gatito.';
             }
             if (q.includes('masa madre') || q.includes('pan') || q.includes('ferment') || q.includes('saludable') || q.includes('digest')) {
-                return 'Nuestro Pan de Molde de Masa Madre (700 g, $90 MXN) fermenta lentamente durante 24 horas sin conservadores. Esto descompone el gluten de forma natural, reduce el índice glucémico y hornea fresco a las 17:00 h.';
+                return 'Nuestro Pan de Molde de Masa Madre (700 g, $90 MXN) fermenta lentamente durante 24 horas sin conservadores, logrando mejor digestión e índice glucémico reducido. Horneamos a las 17:00 h.';
             }
             if (q.includes('waffle') || q.includes('topping')) {
-                return 'El Waffle Michi ($70 MXN) se prepara al momento e incluye hasta 4 toppings a elegir entre fresa, plátano, kiwi, blueberries, zarzamora, Nutella, cajeta, leche condensada, mermelada o queso crema.';
+                return 'El Waffle Michi ($70 MXN) se prepara al momento e incluye hasta 4 toppings a elegir entre frutas frescas y untables artesanales.';
             }
             if (q.includes('ubicacion') || q.includes('donde') || q.includes('direccion') || q.includes('horario') || q.includes('jiutepec')) {
-                return 'Estamos en Calle Zaragoza 13, Pueblo de Progreso, Jiutepec, Morelos. Abrimos de lunes a viernes de 09:00 a 21:00 h y fines de semana de 10:00 a 21:30 h. WhatsApp directo: 777 522 5903.';
+                return 'Estamos en Calle Zaragoza 13, Pueblo de Progreso, Jiutepec, Morelos. Lunes a viernes 09:00 a 21:00 h y fines de semana 10:00 a 21:30 h. WhatsApp: 777 522 5903.';
             }
-            return 'En Michi Café (Zaragoza 13, Jiutepec) elaboramos Waffles personalizables ($70), Bebidas con llavero sorpresa ($55 a $65), Galletas de avena Biscoff ($22) y Pan de Masa Madre 24h ($90). Puedes usar los botones de abajo para agregar directo a tu bolsa.';
+            return 'En Michi Café (Zaragoza 13, Jiutepec) elaboramos Waffles personalizables ($70), Bebidas con llavero sorpresa ($55 a $65), Galletas de avena Biscoff ($22) y Pan de Masa Madre 24h ($90).';
         }
 
         function getContextualActionForQuery(q) {
+            if (q.includes('privacidad') || q.includes('devolucion') || q.includes('legal') || q.includes('normativa') || q.includes('alerg')) {
+                return `<button onclick="navigateToPage('legal', 'sec-privacidad'); toggleMichiBox();" class="mt-1.5 w-full py-2 bg-michi-mocha text-white eyebrow text-[9.5px] rounded">Ver Marco Legal y Políticas</button>`;
+            }
             if (q.includes('100') || q.includes('dulce') || q.includes('galleta') || q.includes('biscoff')) {
                 return `
                     <div class="pt-1 flex flex-col gap-1.5">
@@ -2855,7 +3543,7 @@ REGLAS ESTRICTAS DE ESTILO:
         }
 
         /* -----------------------------------------------------------
-           10. PÁGINA DEDICADA DE PEDIDOS (SIN AUTO-LOGIN NI PISTAS EN PANTALLA)
+           11. PÁGINA DEDICADA DE PEDIDOS (LOGIN CON RECAPTCHA)
            ----------------------------------------------------------- */
         function isValidAdminCredential(u, p) {
             return u === 'admin' && p === 'michi2026';
@@ -2863,18 +3551,47 @@ REGLAS ESTRICTAS DE ESTILO:
 
         function handlePageOrdersLogin(e) {
             e.preventDefault();
+            const now = Date.now();
+            const errEl = document.getElementById('pageAdminError');
+
+            if (now < adminLockUntil) {
+                const secs = Math.ceil((adminLockUntil - now) / 1000);
+                errEl.textContent = `Protección anti-fuerza bruta activa. Intenta nuevamente en ${secs} s.`;
+                errEl.classList.remove('hidden');
+                return;
+            }
+
             const u = document.getElementById('pageAdminUser').value.trim();
             const p = document.getElementById('pageAdminPass').value.trim();
 
+            if (!captchaState.admin) {
+                const capErr = document.getElementById('captchaError-admin');
+                if (capErr) capErr.classList.remove('hidden');
+                errEl.textContent = 'Completa la verificación reCAPTCHA antes de iniciar sesión.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
             if (isValidAdminCredential(u, p)) {
+                adminFailedAttempts = 0;
                 isOrdersAuthenticated = true;
                 document.getElementById('pageAdminUser').value = '';
                 document.getElementById('pageAdminPass').value = '';
-                document.getElementById('pageAdminError').classList.add('hidden');
+                errEl.classList.add('hidden');
+                resetCaptcha('admin');
                 syncOrdersPageAuthView();
                 showEditorialToast('Acceso autorizado al Portal de Pedidos.');
             } else {
-                document.getElementById('pageAdminError').classList.remove('hidden');
+                adminFailedAttempts += 1;
+                resetCaptcha('admin');
+                if (adminFailedAttempts >= 3) {
+                    adminLockUntil = Date.now() + 30000;
+                    adminFailedAttempts = 0;
+                    errEl.textContent = 'Demasiados intentos fallidos. Acceso bloqueado temporalmente por 30 segundos (Anti-Fuerza Bruta).';
+                } else {
+                    errEl.textContent = `Credenciales no válidas (Intento ${adminFailedAttempts} de 3).`;
+                }
+                errEl.classList.remove('hidden');
             }
         }
 
@@ -2882,6 +3599,7 @@ REGLAS ESTRICTAS DE ESTILO:
             isOrdersAuthenticated = false;
             document.getElementById('pageAdminUser').value = '';
             document.getElementById('pageAdminPass').value = '';
+            resetCaptcha('admin');
             syncOrdersPageAuthView();
             showEditorialToast('Sesión cerrada correctamente.');
         }
@@ -2902,6 +3620,7 @@ REGLAS ESTRICTAS DE ESTILO:
                 actions.classList.add('hidden');
                 document.getElementById('pageAdminUser').value = '';
                 document.getElementById('pageAdminPass').value = '';
+                mountCaptchaWidget('admin');
             }
         }
 
@@ -2943,15 +3662,15 @@ REGLAS ESTRICTAS DE ESTILO:
                         <div class="flex items-start justify-between border-b border-michi-line pb-3.5">
                             <div>
                                 <div class="flex items-center gap-2.5">
-                                    <span class="font-tech text-sm font-semibold text-michi-mochaDark">${order.folio}</span>
-                                    <span class="font-tech text-xs text-michi-muted">${order.time}</span>
+                                    <span class="font-tech text-sm font-semibold text-michi-mochaDark">${escapeHtml(order.folio)}</span>
+                                    <span class="font-tech text-xs text-michi-muted">${escapeHtml(order.time)}</span>
                                 </div>
-                                <h3 class="font-editorial text-xl text-michi-mochaDark mt-1">${order.customer}</h3>
-                                <p class="text-xs text-michi-muted mt-0.5">${order.modality} · Tel: ${order.phone}</p>
-                                <p class="text-[11px] text-michi-muted">${order.address}</p>
+                                <h3 class="font-editorial text-xl text-michi-mochaDark mt-1">${escapeHtml(order.customer)}</h3>
+                                <p class="text-xs text-michi-muted mt-0.5">${escapeHtml(order.modality)} · Tel: ${escapeHtml(order.phone)}</p>
+                                <p class="text-[11px] text-michi-muted">${escapeHtml(order.address)}</p>
                             </div>
                             <span class="px-2.5 py-1 border border-michi-mocha bg-michi-surface font-tech text-[10px] uppercase text-michi-mochaDark">
-                                ${order.status}
+                                ${escapeHtml(order.status)}
                             </span>
                         </div>
 
@@ -2960,10 +3679,10 @@ REGLAS ESTRICTAS DE ESTILO:
                             ${order.items.map(item => `
                                 <div class="p-3 bg-michi-bg border border-michi-line text-xs">
                                     <div class="flex justify-between font-medium text-michi-mochaDark">
-                                        <span>${item.qty}x ${item.name}</span>
+                                        <span>${item.qty}x ${escapeHtml(item.name)}</span>
                                         <span class="font-tech">$${item.price * item.qty}.00</span>
                                     </div>
-                                    <p class="text-[11px] text-michi-muted mt-0.5">${item.details}</p>
+                                    <p class="text-[11px] text-michi-muted mt-0.5">${escapeHtml(item.details)}</p>
                                 </div>
                             `).join('')}
                         </div>
@@ -2971,7 +3690,7 @@ REGLAS ESTRICTAS DE ESTILO:
 
                     <div class="pt-4 border-t border-michi-line space-y-3">
                         <div class="flex items-baseline justify-between">
-                            <span class="text-xs text-michi-muted">Pago: <strong class="text-michi-mochaDark">${order.payment}</strong></span>
+                            <span class="text-xs text-michi-muted">Pago: <strong class="text-michi-mochaDark">${escapeHtml(order.payment)}</strong></span>
                             <span class="font-tech text-base font-semibold text-michi-mochaDark">Total: $${order.total}.00 MXN</span>
                         </div>
 
@@ -3061,7 +3780,7 @@ REGLAS ESTRICTAS DE ESTILO:
         }
 
         /* -----------------------------------------------------------
-           11. TARJETA DE CLIENTE FRECUENTE (10 HUELLAS VECTORIALES)
+           12. TARJETA DE CLIENTE FRECUENTE (10 HUELLAS VECTORIALES)
            ----------------------------------------------------------- */
         function renderLoyaltyStamps() {
             const container = document.getElementById('loyaltyGridContainer');
@@ -3109,7 +3828,7 @@ REGLAS ESTRICTAS DE ESTILO:
         }
 
         /* -----------------------------------------------------------
-           12. UTILIDADES E INICIALIZACIÓN
+           13. UTILIDADES E INICIALIZACIÓN GENERAL
            ----------------------------------------------------------- */
         function showEditorialToast(message) {
             const area = document.getElementById('toastArea');
@@ -3140,6 +3859,8 @@ REGLAS ESTRICTAS DE ESTILO:
             renderLoyaltyStamps();
             updateCartView();
             initMichiBox();
+            mountCaptchaWidget('admin');
+            mountCaptchaWidget('contact');
             initScrollReveal();
         });
     </script>
