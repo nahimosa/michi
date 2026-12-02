@@ -48,9 +48,34 @@
     </script>
 
     <style>
+        :root {
+            /* Curvas editoriales */
+            --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);     /* Desaceleración suave tipo seda/papel */
+            --ease-tactile: cubic-bezier(0.34, 1.32, 0.64, 1);    /* Micro-rebote orgánico para botones y sellos */
+            --ease-paper: cubic-bezier(0.28, 0.84, 0.42, 1);      /* Física de hoja doblada */
+            --ease-exit: cubic-bezier(0.4, 0, 1, 1);              /* Salida limpia y rápida */
+
+            /* Duraciones estandarizadas */
+            --dur-micro: 180ms;
+            --dur-ui: 320ms;
+            --dur-reveal: 650ms;
+            --dur-page-turn: 620ms;
+
+            --header-total-h: 113px;
+        }
+
         * {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scrollbar-gutter: stable;
+        }
+
+        html:has(body.on-portada) {
+            scrollbar-gutter: auto;
+            overflow: hidden;
         }
 
         body {
@@ -59,6 +84,11 @@
             color: #2A1810;
             overflow-x: hidden;
             margin: 0;
+        }
+
+        body.on-portada {
+            overflow: hidden;
+            height: 100dvh;
         }
 
         .font-editorial {
@@ -78,16 +108,484 @@
             font-weight: 600;
         }
 
-        /* Cortina y barra superior de transición entre páginas */
+        /* =========================================================
+           HEADER SHELL & BARRA DE NAVEGACIÓN DESLIZANTE
+           ========================================================= */
+        #siteHeaderShell {
+            position: sticky;
+            top: 0;
+            z-index: 55;
+            transition: transform 480ms var(--ease-editorial), opacity 420ms var(--ease-editorial);
+            will-change: transform, opacity;
+        }
+
+        body.on-portada #siteHeaderShell {
+            position: fixed;
+            left: 0;
+            right: 0;
+            top: 0;
+            opacity: 0;
+            transform: translateY(-100%);
+            pointer-events: none;
+        }
+
+        #mainSiteHeader {
+            transition: height 320ms var(--ease-editorial), background-color 320ms ease, box-shadow 320ms ease, backdrop-filter 320ms ease;
+        }
+
+        #siteHeaderShell.is-scrolled #mainSiteHeader {
+            background-color: rgba(250, 247, 242, 0.94);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 10px 30px -18px rgba(42, 24, 16, 0.22);
+        }
+
+        #siteHeaderShell.is-scrolled #mainHeaderInner {
+            height: 68px;
+        }
+
+        #navSlidingIndicator {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 1.5px;
+            width: 0px;
+            background-color: #6B3E20;
+            transition: transform 380ms var(--ease-editorial), width 380ms var(--ease-editorial), opacity 220ms ease;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .nav-link {
+            position: relative;
+            padding-bottom: 6px;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0%;
+            height: 1.5px;
+            background-color: #C89B6E;
+            transform: translateX(-50%);
+            transition: width 320ms var(--ease-editorial);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .nav-link.active-nav::after {
+            width: 0%;
+        }
+
+        /* =========================================================
+           PANTALLA DE PORTADA EDITORIAL (#page-portada · ÍNDICE 0)
+           ========================================================= */
+        #page-portada {
+            height: 100dvh;
+            min-height: 540px;
+            overflow: hidden;
+            position: relative;
+            background-color: #2A1810;
+            color: #FAF7F2;
+            touch-action: pan-y;
+        }
+
+        .portada-ken-burns {
+            position: absolute;
+            inset: -2%;
+            width: 104%;
+            height: 104%;
+            object-fit: cover;
+            animation: kenBurnsSlow 18s ease-in-out infinite alternate;
+            will-change: transform;
+        }
+
+        @keyframes kenBurnsSlow {
+            0% { transform: scale(1.0) translate3d(0, 0, 0); }
+            100% { transform: scale(1.06) translate3d(-1%, -0.8%, 0); }
+        }
+
+        .portada-scrim {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 50% 42%, rgba(42, 24, 16, 0.25) 0%, rgba(28, 15, 9, 0.65) 100%),
+                linear-gradient(180deg, rgba(28, 15, 9, 0.78) 0%, rgba(42, 24, 16, 0.36) 44%, rgba(24, 13, 8, 0.90) 100%);
+            pointer-events: none;
+        }
+
+        .portada-grain {
+            position: absolute;
+            inset: 0;
+            opacity: 0.04;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .portada-mask-line {
+            overflow: hidden;
+            display: block;
+            padding: 0.08em 0;
+            margin: -0.04em 0;
+        }
+
+        .portada-line-inner {
+            display: block;
+            transform: translateY(105%);
+            opacity: 0;
+            animation: portadaMaskUp 780ms var(--ease-editorial) forwards;
+        }
+
+        .portada-line-inner.d1 { animation-delay: 140ms; }
+        .portada-line-inner.d2 { animation-delay: 260ms; }
+        .portada-line-inner.d3 { animation-delay: 380ms; }
+        .portada-line-inner.d4 { animation-delay: 500ms; }
+
+        @keyframes portadaMaskUp {
+            0% { transform: translateY(105%); opacity: 0; }
+            100% { transform: translateY(0%); opacity: 1; }
+        }
+
+        .portada-cup-draw {
+            stroke-dasharray: 140;
+            stroke-dashoffset: 140;
+            animation: svgStrokeIn 820ms var(--ease-editorial) 120ms forwards;
+        }
+
+        .portada-cup-steam {
+            animation: cupSteamFloat 2.4s ease-in-out infinite;
+        }
+
+        .portada-cup-steam.s2 { animation-delay: 0.35s; }
+        .portada-cup-steam.s3 { animation-delay: 0.7s; }
+
+        @keyframes svgStrokeIn {
+            to { stroke-dashoffset: 0; }
+        }
+
+        @keyframes cupSteamFloat {
+            0%, 100% { transform: translateY(0); opacity: 0.9; }
+            50% { transform: translateY(-2.4px); opacity: 0.45; }
+        }
+
+        .group:hover .cup-steam-live {
+            animation: cupSteamFloat 1.8s ease-in-out infinite;
+        }
+        .group:hover .cup-steam-live.s2 { animation-delay: 0.25s; }
+        .group:hover .cup-steam-live.s3 { animation-delay: 0.5s; }
+
+        /* =========================================================
+           PESTAÑA DOBLADA DE REVISTA (DOG-EAR CORNER)
+           ========================================================= */
+        #magazineDogEar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 64px;
+            height: 64px;
+            z-index: 65;
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            transition: top 320ms var(--ease-editorial), opacity 260ms ease, transform 260ms ease;
+        }
+
+        body:not(.on-portada) #magazineDogEar {
+            top: var(--header-total-h, 113px);
+        }
+
+        #magazineDogEar.is-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(12px, -12px);
+        }
+
+        #magazineDogEar:active {
+            cursor: grabbing;
+        }
+
+        .dog-ear-visual {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 46px;
+            height: 46px;
+            animation: dogEarBreathMobile 4.5s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+            transition: width 340ms var(--ease-paper), height 340ms var(--ease-paper);
+            pointer-events: none;
+        }
+
+        @media (min-width: 768px) {
+            #magazineDogEar {
+                width: 82px;
+                height: 82px;
+            }
+            .dog-ear-visual {
+                width: 54px;
+                height: 54px;
+                animation: dogEarBreathDesktop 4.5s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+            }
+            #magazineDogEar:hover .dog-ear-visual {
+                animation: none;
+                width: 108px;
+                height: 108px;
+            }
+        }
+
+        @keyframes dogEarBreathDesktop {
+            0%, 72%, 100% { width: 54px; height: 54px; }
+            84% { width: 72px; height: 72px; }
+        }
+
+        @keyframes dogEarBreathMobile {
+            0%, 72%, 100% { width: 46px; height: 46px; }
+            84% { width: 60px; height: 60px; }
+        }
+
+        .under-page-peek {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(225deg, #FAF7F2 0%, #EFE6D8 100%);
+            clip-path: polygon(0 0, 100% 0, 100% 100%);
+            box-shadow: inset 6px -6px 14px rgba(42, 24, 16, 0.14);
+            overflow: hidden;
+        }
+
+        .under-page-peek-label {
+            position: absolute;
+            top: 12px;
+            right: 7px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 8px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #6B3E20;
+            transform: rotate(45deg);
+            transform-origin: center;
+            opacity: 0;
+            transition: opacity 240ms ease;
+            white-space: nowrap;
+        }
+
+        #magazineDogEar:hover .under-page-peek-label {
+            opacity: 0.9;
+        }
+
+        .curl-flap {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(225deg, #FBF8F3 0%, #EADFD2 48%, #C9B59E 100%);
+            clip-path: polygon(0 0, 100% 100%, 0 100%);
+            border-bottom-left-radius: 10px;
+            filter: drop-shadow(-6px 8px 14px rgba(42, 24, 16, 0.28));
+        }
+
+        .crease-shadow {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(225deg, transparent 47%, rgba(42, 24, 16, 0.22) 49.8%, rgba(255, 253, 249, 0.55) 51.5%, transparent 55%);
+            pointer-events: none;
+        }
+
+        .dog-ear-tooltip {
+            position: absolute;
+            top: 16px;
+            right: 118px;
+            background-color: #2A1810;
+            color: #FAF7F2;
+            padding: 6px 10px;
+            font-size: 9.5px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            border: 1px solid #C89B6E;
+            opacity: 0;
+            transform: translateX(8px);
+            transition: opacity 240ms ease, transform 240ms var(--ease-editorial);
+            pointer-events: none;
+        }
+
+        @media (min-width: 768px) {
+            #magazineDogEar:hover .dog-ear-tooltip {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* =========================================================
+           ESCENARIO DE HOJA DE REVISTA (#magazine-stage)
+           ========================================================= */
+        #magazine-viewport {
+            touch-action: pan-y;
+            position: relative;
+        }
+
+        #magazine-stage {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            top: 0;
+            z-index: 62;
+            pointer-events: none;
+            overflow: hidden;
+            display: none;
+        }
+
+        #magazine-stage.is-active {
+            display: block;
+        }
+
+        .book-spine {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 14px;
+            background: linear-gradient(90deg, rgba(42, 24, 16, 0.08) 0%, transparent 100%);
+            pointer-events: none;
+            z-index: 35;
+            opacity: 0;
+            transition: opacity 320ms ease;
+        }
+
+        body:not(.on-portada) .book-spine {
+            opacity: 1;
+        }
+
+        #curl-shadow {
+            position: absolute;
+            top: -20%;
+            left: 0;
+            width: 76px;
+            height: 140%;
+            background: linear-gradient(90deg, rgba(42, 24, 16, 0.34) 0%, rgba(42, 24, 16, 0.10) 45%, transparent 100%);
+            transform-origin: left center;
+            will-change: transform, opacity;
+            pointer-events: none;
+        }
+
+        #curl-verso {
+            position: absolute;
+            top: -20%;
+            left: 0;
+            height: 140%;
+            width: 240px;
+            background: linear-gradient(270deg,
+                rgba(42, 24, 16, 0.18) 0%,
+                rgba(255, 253, 249, 0.85) 10%,
+                #F5EFE6 32%,
+                #EFE5D6 78%,
+                rgba(200, 155, 110, 0.35) 96%,
+                rgba(42, 24, 16, 0.14) 100%);
+            transform-origin: right center;
+            box-shadow: -14px 0 32px rgba(42, 24, 16, 0.24);
+            will-change: transform, opacity, width;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .curl-verso-ghost {
+            position: absolute;
+            inset: 0;
+            opacity: 0.14;
+            padding: 36px 26px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transform: scaleX(-1);
+            pointer-events: none;
+        }
+
+        .curl-verso-ghost-line {
+            height: 1px;
+            background-color: #6B3E20;
+            width: 100%;
+        }
+
+        /* Pistas sutiles de arrastre lateral en PC */
+        .edge-drag-zone {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            width: 48px;
+            z-index: 48;
+            cursor: grab;
+            opacity: 0;
+            transition: opacity 280ms ease;
+            pointer-events: auto;
+        }
+
+        @media (max-width: 1023px) {
+            .edge-drag-zone {
+                display: none;
+            }
+        }
+
+        body:not(.on-portada) .edge-drag-zone {
+            top: var(--header-total-h, 113px);
+        }
+
+        .edge-drag-zone.left-zone {
+            left: 0;
+            background: linear-gradient(90deg, rgba(200, 155, 110, 0.14) 0%, transparent 100%);
+        }
+
+        .edge-drag-zone.right-zone {
+            right: 0;
+            background: linear-gradient(270deg, rgba(200, 155, 110, 0.14) 0%, transparent 100%);
+        }
+
+        .edge-drag-zone:hover {
+            opacity: 1;
+        }
+
+        .edge-drag-zone:active {
+            cursor: grabbing;
+        }
+
+        /* =========================================================
+           BARRA FLOTANTE DE FOLIO EDITORIAL
+           ========================================================= */
+        #magazineFolioBar {
+            position: fixed;
+            left: 50%;
+            bottom: 72px;
+            transform: translateX(-50%) translateY(16px);
+            z-index: 42;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 380ms var(--ease-editorial), transform 380ms var(--ease-editorial);
+        }
+
+        @media (min-width: 1024px) {
+            #magazineFolioBar {
+                bottom: 22px;
+            }
+        }
+
+        body.show-folio-bar #magazineFolioBar {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+
+        /* =========================================================
+           TRANSICIONES DE PÁGINAS, REVEALS Y COMPONENTES
+           ========================================================= */
         #pageProgressBar {
             position: fixed;
             top: 0;
             left: 0;
             height: 2px;
             width: 0%;
-            background-color: #6B3E20;
+            background: linear-gradient(90deg, #C89B6E 0%, #6B3E20 65%, #2A1810 100%);
             z-index: 9999;
-            transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+            transition: width 480ms var(--ease-editorial), opacity 300ms ease;
         }
 
         #pageCurtain {
@@ -97,19 +595,18 @@
             z-index: 9000;
             pointer-events: none;
             opacity: 0;
-            transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: opacity 260ms var(--ease-editorial);
         }
 
         #pageCurtain.curtain-active {
-            opacity: 0.55;
+            opacity: 0.48;
         }
 
-        /* Transiciones fluidas entre páginas dedicadas */
         .page-view {
             display: none;
             opacity: 0;
-            transform: translateY(16px);
-            transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateY(14px);
+            transition: opacity 520ms var(--ease-editorial), transform 520ms var(--ease-editorial);
         }
 
         .page-view.active-page {
@@ -121,8 +618,9 @@
         /* Animación Staggered Reveal */
         .reveal-item {
             opacity: 0;
-            transform: translateY(20px);
-            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateY(24px);
+            transition: opacity var(--dur-reveal) var(--ease-editorial), transform var(--dur-reveal) var(--ease-editorial);
+            will-change: opacity, transform;
         }
 
         .reveal-item.is-visible {
@@ -130,7 +628,46 @@
             transform: translateY(0);
         }
 
-        /* Fotografía editorial con proporción 4:5 y zoom lento 1.06x */
+        /* Cascada post-giro Hero Inicio */
+        .hero-choreo {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 620ms var(--ease-editorial), transform 620ms var(--ease-editorial);
+        }
+
+        .hero-choreo.hero-ready {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hero-title-mask {
+            display: block;
+            overflow: hidden;
+            padding: 0.08em 0;
+            margin: -0.04em 0;
+        }
+
+        .hero-title-inner {
+            display: block;
+            transform: translateY(100%);
+            transition: transform 720ms var(--ease-editorial);
+        }
+
+        .hero-choreo.hero-ready .hero-title-inner {
+            transform: translateY(0%);
+        }
+
+        /* Pulso cálido del horno 17:00 h */
+        @keyframes bakePulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(200, 155, 110, 0.55); }
+            60% { box-shadow: 0 0 0 7px rgba(200, 155, 110, 0); }
+        }
+
+        .bake-pulse-dot {
+            animation: bakePulse 3s ease-in-out infinite;
+        }
+
+        /* Fotografía editorial con proporción 4:5 y zoom lento */
         .editorial-photo-wrap {
             overflow: hidden;
             background-color: #F3EDE2;
@@ -138,30 +675,60 @@
         }
 
         .editorial-photo-wrap img {
-            transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: scale(1.06);
+            transition: transform 780ms var(--ease-editorial);
             will-change: transform;
         }
 
-        .group:hover .editorial-photo-wrap img {
-            transform: scale(1.06);
+        .reveal-item.is-visible .editorial-photo-wrap img,
+        .hero-choreo.hero-ready .editorial-photo-wrap img {
+            transform: scale(1);
         }
 
-        /* Botón editorial con barrido suave de izquierda a derecha */
+        .group:hover .editorial-photo-wrap img {
+            transform: scale(1.055) !important;
+        }
+
+        /* Elevación sutil de tarjetas */
+        .editorial-card-lift {
+            transition: transform 380ms var(--ease-editorial), border-color 320ms ease, box-shadow 380ms var(--ease-editorial);
+        }
+
+        @media (hover: hover) {
+            .editorial-card-lift:hover {
+                transform: translateY(-4px);
+                border-color: #6B3E20;
+                box-shadow: 0 14px 28px -18px rgba(42, 24, 16, 0.25);
+            }
+        }
+
+        /* Botones editoriales */
         .btn-editorial {
             position: relative;
             overflow: hidden;
-            transition: color 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, background-color 0.35s ease, transform 0.2s ease;
+            transition: color 320ms var(--ease-editorial), border-color 320ms ease, background-color 320ms ease, transform var(--dur-micro) var(--ease-tactile), box-shadow 320ms ease;
         }
 
-        .btn-editorial:active {
-            transform: scale(0.985);
+        .btn-editorial::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 70%;
+            height: 100%;
+            background: linear-gradient(115deg, transparent 0%, rgba(255, 253, 249, 0.18) 50%, transparent 100%);
+            transition: left 620ms var(--ease-editorial);
+            pointer-events: none;
         }
+
+        .btn-editorial:hover::after { left: 135%; }
+        .btn-editorial:active { transform: scale(0.98); }
 
         .btn-sweep {
             position: relative;
             z-index: 1;
             overflow: hidden;
-            transition: color 0.38s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.38s ease;
+            transition: color 380ms var(--ease-editorial), border-color 380ms ease, transform var(--dur-micro) ease;
         }
 
         .btn-sweep::before {
@@ -171,62 +738,208 @@
             background-color: #6B3E20;
             transform: scaleX(0);
             transform-origin: left center;
-            transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 420ms var(--ease-editorial);
             z-index: -1;
         }
 
-        .btn-sweep:hover::before {
-            transform: scaleX(1);
-        }
+        .btn-sweep:hover::before { transform: scaleX(1); }
+        .btn-sweep:hover { color: #FFFDF9 !important; border-color: #6B3E20 !important; }
+        .btn-sweep:active { transform: scale(0.98); }
 
-        .btn-sweep:hover {
-            color: #FFFDF9 !important;
-            border-color: #6B3E20 !important;
-        }
-
-        /* Subrayado fino en navegación */
-        .nav-link {
-            position: relative;
-            padding-bottom: 5px;
-        }
-
-        .nav-link::after {
-            content: '';
+        /* Píldora deslizante en filtros de colecciones */
+        #catSlidingPill {
             position: absolute;
             bottom: 0;
             left: 0;
-            width: 0%;
-            height: 1.5px;
+            height: 2px;
             background-color: #6B3E20;
-            transition: width 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 360ms var(--ease-editorial), width 360ms var(--ease-editorial);
+            pointer-events: none;
         }
 
-        .nav-link:hover::after,
-        .nav-link.active-nav::after {
-            width: 100%;
+        /* Línea de pilares en Esencia */
+        .pillar-rule {
+            transform-origin: left center;
+            transform: scaleX(0);
+            transition: transform 720ms var(--ease-editorial);
+        }
+
+        .reveal-item.is-visible .pillar-rule {
+            transform: scaleX(1);
+        }
+
+        /* Tarjeta de fidelidad: sello tinta + shimmer dorado */
+        @keyframes stampDrop {
+            0% { transform: scale(1.65) rotate(-14deg); opacity: 0; }
+            70% { transform: scale(0.94) rotate(2deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .stamp-drop {
+            animation: stampDrop 340ms var(--ease-tactile);
+        }
+
+        @keyframes shimmerSweep {
+            0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+            25% { opacity: 0.75; }
+            100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+        }
+
+        .loyalty-shimmer-layer {
+            position: absolute;
+            inset: 0;
+            width: 55%;
+            background: linear-gradient(90deg, transparent 0%, rgba(200, 155, 110, 0.36) 50%, transparent 100%);
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .loyalty-card-shell.is-reward-shimmer .loyalty-shimmer-layer {
+            animation: shimmerSweep 900ms var(--ease-editorial);
+        }
+
+        /* Micro-vibración suave */
+        @keyframes softShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-4px); }
+            45% { transform: translateX(4px); }
+            70% { transform: translateX(-3px); }
+            88% { transform: translateX(2px); }
+        }
+
+        .soft-shake {
+            animation: softShake 280ms ease-in-out;
+        }
+
+        /* Despliegue de acordeón real para ARCO */
+        .accordion-grid {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows 340ms var(--ease-editorial), opacity 280ms ease, margin-top 340ms ease;
+        }
+
+        .accordion-grid.is-open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+
+        .accordion-inner {
+            overflow: hidden;
+        }
+
+        /* Morph de precio y chips */
+        @keyframes priceMorph {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.07); color: #6B3E20; }
+            100% { transform: scale(1); }
+        }
+
+        .price-morph {
+            animation: priceMorph 280ms var(--ease-tactile);
+        }
+
+        @keyframes chipIn {
+            0% { opacity: 0; transform: scale(0.84) translateY(4px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .chip-enter {
+            animation: chipIn 260ms var(--ease-tactile);
+        }
+
+        /* Checkmark SVG dibujado */
+        .svg-check-draw path,
+        .svg-check-draw polyline,
+        .svg-check-draw circle {
+            stroke-dasharray: 90;
+            stroke-dashoffset: 90;
+            animation: svgStrokeIn 480ms var(--ease-editorial) forwards;
+        }
+
+        /* Modales + Bottom-sheet en móvil */
+        .editorial-modal-backdrop {
+            transition: opacity 260ms var(--ease-editorial), backdrop-filter 260ms ease;
+        }
+
+        .editorial-modal-panel {
+            transition: opacity 360ms var(--ease-editorial), transform 360ms var(--ease-editorial);
+        }
+
+        .modal-is-entering {
+            opacity: 0;
+        }
+
+        .modal-is-entering .editorial-modal-panel {
+            opacity: 0;
+            transform: scale(0.94) translateY(18px);
+        }
+
+        @media (max-width: 639px) {
+            #productModal {
+                align-items: flex-end !important;
+                padding: 0 !important;
+            }
+            #productModal .editorial-modal-panel {
+                border-bottom: 0;
+                border-left: 0;
+                border-right: 0;
+                max-height: 88dvh;
+                border-top-left-radius: 14px;
+                border-top-right-radius: 14px;
+            }
+            #productModal.modal-is-entering .editorial-modal-panel {
+                transform: translateY(100%);
+                opacity: 1;
+            }
         }
 
         /* Pulso sutil del contador de bolsa */
         @keyframes bagPulse {
             0% { transform: scale(1); }
-            45% { transform: scale(1.22); background-color: #6B3E20; color: #FFFDF9; }
+            45% { transform: scale(1.28); background-color: #6B3E20; color: #FFFDF9; }
             100% { transform: scale(1); }
         }
 
         .bag-pulse {
-            animation: bagPulse 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: bagPulse 460ms var(--ease-tactile);
+        }
+
+        /* Colapso suave al eliminar item del carrito */
+        .cart-row-removing {
+            opacity: 0;
+            transform: translateX(-28px);
+            max-height: 0 !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+            border-bottom-width: 0 !important;
+            overflow: hidden;
+            transition: opacity 220ms var(--ease-exit), transform 240ms var(--ease-exit), max-height 260ms var(--ease-editorial), padding 260ms ease;
+        }
+
+        /* Highlight de nueva orden en tablero interno */
+        @keyframes orderHighlight {
+            0% { background-color: #FBECEB; border-color: #6B3E20; }
+            100% { background-color: #FFFDF9; border-color: #E4DDD0; }
+        }
+
+        .order-new-highlight {
+            animation: orderHighlight 1200ms var(--ease-editorial);
         }
 
         /* Marquee continuo minimalista */
         @keyframes marqueeSlide {
-            0% { transform: translateX(0%); }
-            100% { transform: translateX(-50%); }
+            0% { transform: translate3d(0%, 0, 0); }
+            100% { transform: translate3d(-50%, 0, 0); }
         }
 
         .marquee-track {
             display: flex;
             width: max-content;
-            animation: marqueeSlide 38s linear infinite;
+            animation: marqueeSlide 32s linear infinite;
+            will-change: transform;
         }
 
         .marquee-track:hover {
@@ -269,7 +982,6 @@
             animation: captchaSpin 0.65s linear infinite;
         }
 
-        /* Campo trampa honeypot anti-bot invisible para usuarios reales */
         .hp-trap {
             position: absolute;
             left: -9999px;
@@ -279,7 +991,22 @@
             pointer-events: none;
         }
 
-        /* MichiBox compacto en celular y PC sin deformarse */
+        /* MichiBox compacto en celular y PC */
+        #michiBoxFloatingWrap {
+            transition: opacity 380ms var(--ease-editorial), transform 380ms var(--ease-tactile);
+        }
+
+        body.on-portada #michiBoxFloatingWrap,
+        body.on-portada #mobileBottomNav {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(18px) scale(0.84);
+        }
+
+        #mobileBottomNav {
+            transition: opacity 380ms var(--ease-editorial), transform 380ms var(--ease-editorial);
+        }
+
         .michibox-popup {
             position: fixed;
             bottom: 78px;
@@ -291,8 +1018,8 @@
             border-radius: 14px;
             box-shadow: 0 22px 48px -12px rgba(42, 24, 16, 0.22);
             transform-origin: bottom right;
-            transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-            z-index: 45;
+            transition: opacity 320ms var(--ease-editorial), transform 320ms var(--ease-editorial);
+            z-index: 68;
         }
 
         @media (min-width: 1024px) {
@@ -306,23 +1033,63 @@
 
         .michibox-popup.hidden-box {
             opacity: 0;
-            transform: translateY(14px) scale(0.96);
+            transform: translateY(16px) scale(0.88);
             pointer-events: none;
             visibility: hidden;
         }
 
-        /* Tres puntos de escritura IA */
-        @keyframes dotPulse {
-            0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
-            40% { opacity: 1; transform: translateY(-2px); }
+        @keyframes msgPopIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
         }
-        .typing-dot:nth-child(1) { animation: dotPulse 1.2s infinite 0s; }
-        .typing-dot:nth-child(2) { animation: dotPulse 1.2s infinite 0.2s; }
-        .typing-dot:nth-child(3) { animation: dotPulse 1.2s infinite 0.4s; }
+
+        .msg-pop-in {
+            animation: msgPopIn 280ms var(--ease-editorial);
+        }
+
+        /* Tres puntos de escritura IA */
+        @keyframes typingWave {
+            0%, 75%, 100% { opacity: 0.28; transform: translateY(0); }
+            38% { opacity: 1; transform: translateY(-3px); }
+        }
+        .typing-dot:nth-child(1) { animation: typingWave 1.15s cubic-bezier(0.37, 0, 0.63, 1) infinite 0s; }
+        .typing-dot:nth-child(2) { animation: typingWave 1.15s cubic-bezier(0.37, 0, 0.63, 1) infinite 0.18s; }
+        .typing-dot:nth-child(3) { animation: typingWave 1.15s cubic-bezier(0.37, 0, 0.63, 1) infinite 0.36s; }
 
         /* Carrito lateral */
         .slide-panel {
-            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 380ms var(--ease-editorial);
+        }
+
+        /* Toasts */
+        @keyframes toastSlideIn {
+            0% { opacity: 0; transform: translateX(20px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+        .toast-enter { animation: toastSlideIn 340ms var(--ease-editorial); }
+
+        @keyframes toastBarShrink {
+            from { transform: scaleX(1); }
+            to { transform: scaleX(0); }
+        }
+        .toast-progress-line {
+            transform-origin: left center;
+            animation: toastBarShrink 2.8s linear forwards;
+        }
+
+        /* Accesibilidad: movimiento reducido */
+        @media (prefers-reduced-motion: reduce) {
+            .portada-ken-burns, .dog-ear-visual, .marquee-track, .bake-pulse-dot, .portada-cup-steam {
+                animation: none !important;
+            }
+            .reveal-item, .hero-choreo, .page-view, .editorial-photo-wrap img, #siteHeaderShell {
+                transition-duration: 180ms !important;
+            }
+            .portada-line-inner {
+                animation: none !important;
+                transform: none !important;
+                opacity: 1 !important;
+            }
         }
 
         /* Scrollbar sutil */
@@ -335,7 +1102,7 @@
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-michi-bg text-michi-ink antialiased selection:bg-michi-mocha selection:text-white pb-16 lg:pb-0">
+<body class="bg-michi-bg text-michi-ink antialiased selection:bg-michi-mocha selection:text-white pb-16 lg:pb-0 on-portada">
 
     <!-- Barra y cortina de transición entre páginas -->
     <div id="pageProgressBar"></div>
@@ -346,118 +1113,122 @@
         <div id="lofiYoutubePlayer"></div>
     </div>
 
-    <!-- ==========================================
-         CINTA EDITORIAL SUPERIOR
-         ========================================== -->
-    <div class="bg-michi-mochaDark text-michi-bg py-2 px-4 border-b border-michi-mocha">
-        <div class="max-w-7xl mx-auto flex items-center justify-between text-[10px] tracking-[0.2em] uppercase font-medium">
-            <span class="hidden sm:inline text-michi-bg/80">ZARAGOZA 13, PUEBLO DE PROGRESO · JIUTEPEC, MORELOS</span>
-            <span class="mx-auto sm:mx-0 text-center">PAN DE MASA MADRE 24H &nbsp;·&nbsp; WAFFLES DE AUTOR &nbsp;·&nbsp; CAFÉ DE ESPECIALIDAD</span>
-            <span class="hidden md:inline font-tech text-michi-gold">WHATSAPP 777 522 5903</span>
-        </div>
-    </div>
-
-    <!-- ==========================================
-         HEADER PRINCIPAL (ESTILO EDITORIAL)
-         ========================================== -->
-    <header class="sticky top-0 z-40 bg-michi-bg/95 backdrop-blur-md border-b border-michi-line">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between">
-            
-            <!-- Navegación Desktop -->
-            <nav class="hidden lg:flex items-center space-x-6 xl:space-x-7">
-                <button onclick="navigateToPage('inicio')" data-nav="inicio" class="nav-link active-nav eyebrow text-michi-mochaDark hover:text-michi-mocha transition-colors">
-                    Inicio
-                </button>
-                <button onclick="navigateToPage('colecciones', 'todos')" data-nav="colecciones" class="nav-link eyebrow text-michi-muted hover:text-michi-mochaDark transition-colors">
-                    Colecciones
-                </button>
-                <button onclick="navigateToPage('waffle')" data-nav="waffle" class="nav-link eyebrow text-michi-muted hover:text-michi-mochaDark transition-colors">
-                    Waffle
-                </button>
-                <button onclick="navigateToPage('nosotros')" data-nav="nosotros" class="nav-link eyebrow text-michi-muted hover:text-michi-mochaDark transition-colors">
-                    Esencia
-                </button>
-                <button onclick="navigateToPage('sucursal')" data-nav="sucursal" class="nav-link eyebrow text-michi-muted hover:text-michi-mochaDark transition-colors">
-                    Sucursal
-                </button>
-                <button onclick="navigateToPage('legal')" data-nav="legal" class="nav-link eyebrow text-michi-muted hover:text-michi-mochaDark transition-colors">
-                    Legal
-                </button>
-            </nav>
-
-            <!-- Botón Menú Móvil -->
-            <div class="flex lg:hidden items-center">
-                <button onclick="toggleMobileNav(true)" class="text-michi-mocha p-1.5 -ml-1.5 focus:outline-none" aria-label="Abrir menú">
-                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                        <line x1="3" y1="7" x2="21" y2="7"></line>
-                        <line x1="3" y1="12" x2="16" y2="12"></line>
-                        <line x1="3" y1="17" x2="21" y2="17"></line>
-                    </svg>
-                </button>
+    <!-- Contenedor Unificado de Cabecera (oculto en Portada Índice 0; entra suavemente al avanzar) -->
+    <div id="siteHeaderShell">
+        <!-- ==========================================
+             CINTA EDITORIAL SUPERIOR
+             ========================================== -->
+        <div id="topEditorialRibbon" class="bg-michi-mochaDark text-michi-bg py-2 px-4 border-b border-michi-mocha">
+            <div class="max-w-7xl mx-auto flex items-center justify-between text-[10px] tracking-[0.2em] uppercase font-medium">
+                <span class="hidden sm:inline text-michi-bg/80">ZARAGOZA 13, PUEBLO DE PROGRESO · JIUTEPEC, MORELOS</span>
+                <span class="mx-auto sm:mx-0 text-center">PAN DE MASA MADRE 24H &nbsp;·&nbsp; WAFFLES DE AUTOR &nbsp;·&nbsp; CAFÉ DE ESPECIALIDAD</span>
+                <span class="hidden md:inline font-tech text-michi-gold">WHATSAPP 777 522 5903</span>
             </div>
+        </div>
 
-            <!-- Centro: Logotipo Oficial Michi Café (Taza con orejas de gato + Abril Fatface) -->
-            <button onclick="navigateToPage('inicio')" class="flex items-center gap-3 text-left focus:outline-none group">
-                <svg viewBox="0 0 64 58" class="w-9 h-9 text-michi-mocha shrink-0 transition-transform duration-500 group-hover:scale-105" fill="none">
-                    <path d="M25 13 C23 9, 27 6, 25 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                    <path d="M32 11 C30 7, 34 4, 32 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                    <path d="M39 13 C37 9, 41 6, 39 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                    <path d="M16 24 C15 15, 21 15, 26 21" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                    <path d="M18 22 C17.5 18, 21 18, 24 21" fill="#F58C86"/>
-                    <path d="M48 24 C49 15, 43 15, 38 21" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                    <path d="M46 22 C46.5 18, 43 18, 40 21" fill="#F58C86"/>
-                    <path d="M49 28 C58 28, 58 41, 47 42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                    <path d="M14 23 C14 43, 22 48, 32 48 C42 48, 50 43, 50 23 Z" fill="#FAF7F2" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                    <path d="M30 33 L32 35 L34 33" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-                    <line x1="24" y1="33" x2="19" y2="32" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-                    <line x1="24" y1="35" x2="19" y2="35" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-                    <line x1="40" y1="33" x2="45" y2="32" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-                    <line x1="40" y1="35" x2="45" y2="35" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-                    <ellipse cx="32" cy="50" rx="22" ry="4" stroke="currentColor" stroke-width="1.5"/>
-                </svg>
-                <div>
-                    <span class="font-editorial text-2xl sm:text-[27px] text-michi-mochaDark block leading-none tracking-tight">Michi Café</span>
-                    <span class="block text-[9px] tracking-[0.24em] uppercase text-michi-muted mt-1">Jiutepec · Morelos</span>
-                </div>
-            </button>
-
-            <!-- Derecha: Símbolo de Mute Lofi (SIN RECUADRO, solo símbolo café #6B3E20) + Bolsa -->
-            <div class="flex items-center space-x-6">
+        <!-- ==========================================
+             HEADER PRINCIPAL (ESTILO EDITORIAL)
+             ========================================== -->
+        <header id="mainSiteHeader" class="bg-michi-bg/95 backdrop-blur-md border-b border-michi-line">
+            <div id="mainHeaderInner" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between">
                 
-                <!-- Símbolo de Mute/Sonido Lofi (Únicamente el ícono SVG en color café #6B3E20, sin recuadro ni fondo) -->
-                <button id="lofiMuteBtn" onclick="toggleLofiAudio()" class="bare-lofi-icon" title="Música Lofi ambiental (Volumen 3%)" aria-label="Alternar audio ambiental">
-                    <svg id="iconAudioOn" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="#6B3E20" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                <!-- Navegación Desktop -->
+                <nav id="desktopPrimaryNav" class="hidden lg:flex items-center space-x-6 xl:space-x-7 relative">
+                    <span id="navSlidingIndicator" aria-hidden="true"></span>
+                    <button onclick="navigateToPage('inicio')" data-nav="inicio" class="nav-link active-nav eyebrow text-michi-mochaDark hover:text-michi-mocha transition-colors">
+                        Inicio
+                    </button>
+                    <button onclick="navigateToPage('colecciones', 'todos')" data-nav="colecciones" class="nav-link eyebrow text-michi-muted hover:text-michi-mochaDark transition-colors">
+                        Colecciones
+                    </button>
+                    <button onclick="navigateToPage('waffle')" data-nav="waffle" class="nav-link eyebrow text-michi-muted hover:text-michi-mochaDark transition-colors">
+                        Waffle
+                    </button>
+                    <button onclick="navigateToPage('nosotros')" data-nav="nosotros" class="nav-link eyebrow text-michi-muted hover:text-michi-mochaDark transition-colors">
+                        Esencia
+                    </button>
+                    <button onclick="navigateToPage('sucursal')" data-nav="sucursal" class="nav-link eyebrow text-michi-muted hover:text-michi-mochaDark transition-colors">
+                        Sucursal
+                    </button>
+                    <button onclick="navigateToPage('legal')" data-nav="legal" class="nav-link eyebrow text-michi-muted hover:text-michi-mochaDark transition-colors">
+                        Legal
+                    </button>
+                </nav>
+
+                <!-- Botón Menú Móvil -->
+                <div class="flex lg:hidden items-center">
+                    <button onclick="toggleMobileNav(true)" class="text-michi-mocha p-1.5 -ml-1.5 focus:outline-none" aria-label="Abrir menú">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <line x1="3" y1="7" x2="21" y2="7"></line>
+                            <line x1="3" y1="12" x2="16" y2="12"></line>
+                            <line x1="3" y1="17" x2="21" y2="17"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Centro: Logotipo Oficial Michi Café (Taza con orejas de gato + Abril Fatface) -->
+                <button id="headerLogoBtn" onclick="handleHeaderLogoClick()" class="flex items-center gap-3 text-left focus:outline-none group" title="Volver al inicio o portada editorial">
+                    <svg viewBox="0 0 64 58" class="w-9 h-9 text-michi-mocha shrink-0 transition-transform duration-500 group-hover:scale-105" fill="none">
+                        <path class="cup-steam-live" d="M25 13 C23 9, 27 6, 25 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        <path class="cup-steam-live s2" d="M32 11 C30 7, 34 4, 32 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        <path class="cup-steam-live s3" d="M39 13 C37 9, 41 6, 39 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M16 24 C15 15, 21 15, 26 21" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M18 22 C17.5 18, 21 18, 24 21" fill="#F58C86"/>
+                        <path d="M48 24 C49 15, 43 15, 38 21" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M46 22 C46.5 18, 43 18, 40 21" fill="#F58C86"/>
+                        <path d="M49 28 C58 28, 58 41, 47 42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M14 23 C14 43, 22 48, 32 48 C42 48, 50 43, 50 23 Z" fill="#FAF7F2" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M30 33 L32 35 L34 33" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="24" y1="33" x2="19" y2="32" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                        <line x1="24" y1="35" x2="19" y2="35" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                        <line x1="40" y1="33" x2="45" y2="32" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                        <line x1="40" y1="35" x2="45" y2="35" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                        <ellipse cx="32" cy="50" rx="22" ry="4" stroke="currentColor" stroke-width="1.5"/>
                     </svg>
-                    <svg id="iconAudioMuted" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#6B3E20" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                        <line x1="23" y1="9" x2="17" y2="15"></line>
-                        <line x1="17" y1="9" x2="23" y2="15"></line>
-                    </svg>
+                    <div>
+                        <span class="font-editorial text-2xl sm:text-[27px] text-michi-mochaDark block leading-none tracking-tight">Michi Café</span>
+                        <span class="block text-[9px] tracking-[0.24em] uppercase text-michi-muted mt-1">Jiutepec · Morelos</span>
+                    </div>
                 </button>
 
-                <!-- Botón Bolsa de Compras -->
-                <button onclick="toggleCartDrawer(true)" class="flex items-center gap-2.5 text-michi-mochaDark hover:text-michi-mocha transition-colors focus:outline-none">
-                    <svg class="w-5 h-5 text-michi-mocha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                        <line x1="3" y1="6" x2="21" y2="6"></line>
-                        <path d="M16 10a4 4 0 0 1-8 0"></path>
-                    </svg>
-                    <span class="hidden sm:inline eyebrow">Bolsa</span>
-                    <span id="headerCartCount" class="font-tech text-[11px] font-medium text-michi-mochaDark border border-michi-mocha px-2 py-0.5 leading-none transition-transform">0</span>
-                </button>
+                <!-- Derecha: Símbolo de Mute Lofi (SIN RECUADRO, solo símbolo café #6B3E20) + Bolsa -->
+                <div class="flex items-center space-x-6">
+                    
+                    <!-- Símbolo de Mute/Sonido Lofi (Únicamente el ícono SVG en color café #6B3E20, sin recuadro ni fondo) -->
+                    <button id="lofiMuteBtn" onclick="toggleLofiAudio()" class="bare-lofi-icon" title="Música Lofi ambiental (Volumen 3%)" aria-label="Alternar audio ambiental">
+                        <svg id="iconAudioOn" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="#6B3E20" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                        </svg>
+                        <svg id="iconAudioMuted" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#6B3E20" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <line x1="23" y1="9" x2="17" y2="15"></line>
+                            <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                    </button>
+
+                    <!-- Botón Bolsa de Compras -->
+                    <button onclick="toggleCartDrawer(true)" class="flex items-center gap-2.5 text-michi-mochaDark hover:text-michi-mocha transition-colors focus:outline-none">
+                        <svg class="w-5 h-5 text-michi-mocha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <path d="M16 10a4 4 0 0 1-8 0"></path>
+                        </svg>
+                        <span class="hidden sm:inline eyebrow">Bolsa</span>
+                        <span id="headerCartCount" class="font-tech text-[11px] font-medium text-michi-mochaDark border border-michi-mocha px-2 py-0.5 leading-none transition-transform">0</span>
+                    </button>
+                </div>
+
             </div>
-
-        </div>
-    </header>
+        </header>
+    </div>
 
     <!-- ==========================================
          DRAWER DE NAVEGACIÓN MÓVIL (RUTA ADMIN OCULTA)
          ========================================== -->
     <div id="mobileNavOverlay" onclick="toggleMobileNav(false)" class="fixed inset-0 bg-black/35 z-50 hidden backdrop-blur-[1px]"></div>
-    <aside id="mobileNavDrawer" class="fixed top-0 left-0 h-full w-72 bg-michi-bg border-r border-michi-line z-50 transform -translate-x-full slide-panel flex flex-col justify-between p-6 overflow-y-auto">
+    <aside id="mobileNavDrawer" data-no-flip class="fixed top-0 left-0 h-full w-72 bg-michi-bg border-r border-michi-line z-50 transform -translate-x-full slide-panel flex flex-col justify-between p-6 overflow-y-auto">
         <div>
             <div class="flex items-center justify-between pb-5 border-b border-michi-line">
                 <span class="font-editorial text-xl text-michi-mochaDark">Michi Café</span>
@@ -469,6 +1240,9 @@
                 </button>
             </div>
             <nav class="mt-8 flex flex-col space-y-5">
+                <button onclick="navigateToPage('portada'); toggleMobileNav(false);" class="text-left eyebrow text-xs text-michi-gold py-1 border-b border-michi-line/60 pb-3 flex justify-between">
+                    <span>Portada Editorial</span><span class="font-tech text-michi-gold">00</span>
+                </button>
                 <button onclick="navigateToPage('inicio'); toggleMobileNav(false);" class="text-left eyebrow text-xs text-michi-mochaDark py-1 border-b border-michi-line/60 pb-3 flex justify-between">
                     <span>Inicio</span><span class="font-tech text-michi-gold">01</span>
                 </button>
@@ -496,15 +1270,183 @@
         </div>
     </aside>
 
+    <!-- ==========================================
+         PESTAÑA DOBLADA DE REVISTA (DOG-EAR CORNER)
+         ========================================== -->
+    <div id="magazineDogEar" role="button" tabindex="0" aria-label="Pasar a la siguiente página de la revista"
+         onclick="if(window.MagazineRouter) MagazineRouter.handleDogEarClick()"
+         onkeydown="if((event.key==='Enter'||event.key===' ')&&window.MagazineRouter){event.preventDefault();MagazineRouter.handleDogEarClick();}">
+        <div class="dog-ear-visual">
+            <div class="under-page-peek">
+                <span id="dogEarPeekLabel" class="under-page-peek-label">INICIO</span>
+            </div>
+            <div class="curl-flap"></div>
+            <div class="crease-shadow"></div>
+        </div>
+        <span id="dogEarTooltip" class="dog-ear-tooltip font-tech">Pasar hoja · Inicio</span>
+    </div>
+
+    <!-- Sombra sutil del lomo izquierdo en páginas internas -->
+    <div class="book-spine" aria-hidden="true"></div>
+
+    <!-- Zonas de agarre en bordes laterales (Desktop) -->
+    <div class="edge-drag-zone left-zone" data-edge="prev" aria-hidden="true" title="Arrastra hacia la derecha para volver a la página anterior"></div>
+    <div class="edge-drag-zone right-zone" data-edge="next" aria-hidden="true" title="Arrastra hacia la izquierda para pasar a la página siguiente"></div>
+
+    <!-- Escenario en tiempo real del pliegue físico de hoja -->
+    <div id="magazine-stage" aria-hidden="true">
+        <div id="curl-shadow"></div>
+        <div id="curl-verso">
+            <div class="curl-verso-ghost">
+                <div class="curl-verso-ghost-line"></div>
+                <div class="curl-verso-ghost-line opacity-60"></div>
+                <div class="curl-verso-ghost-line opacity-35"></div>
+                <div class="curl-verso-ghost-line opacity-60"></div>
+                <div class="curl-verso-ghost-line"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra Flotante de Folio de Revista -->
+    <div id="magazineFolioBar" data-no-flip role="navigation" aria-label="Control de páginas de revista">
+        <div class="flex flex-col items-center gap-1.5">
+            <div id="folioSwipeHint" class="hidden sm:flex items-center gap-2.5 bg-[#2A1810]/95 text-[#FAF7F2] border border-michi-gold/55 px-3 py-1 backdrop-blur-md shadow-md text-[10px] tracking-[0.14em] uppercase">
+                <span>Desliza desde el borde o dobla la esquina superior</span>
+                <button type="button" onclick="if(window.MagazineRouter) MagazineRouter.dismissSwipeHint()" class="text-michi-gold hover:text-white leading-none px-1 focus:outline-none" aria-label="Ocultar guía gestual">&times;</button>
+            </div>
+            <div class="flex items-center gap-2 bg-[#2A1810]/95 text-[#FAF7F2] border border-michi-gold/60 px-2.5 py-1.5 backdrop-blur-md shadow-xl">
+                <button id="folioPrevBtn" type="button" onclick="if(window.MagazineRouter) MagazineRouter.prev()" class="p-1.5 text-michi-gold hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors focus:outline-none" aria-label="Página anterior">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <span id="folioCounterText" class="font-tech text-[10px] tracking-[0.18em] uppercase px-2.5 text-[#FAF7F2] whitespace-nowrap">01 · INICIO</span>
+                <button id="folioNextBtn" type="button" onclick="if(window.MagazineRouter) MagazineRouter.next()" class="p-1.5 text-michi-gold hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors focus:outline-none" aria-label="Página siguiente">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ========================================================================
-         CONTENEDOR MULTI-PÁGINA
+         CONTENEDOR MULTI-PÁGINA (MOTOR EDITORIAL TIPO REVISTA)
          ======================================================================== -->
-    <main class="min-h-[78vh]">
+    <main id="magazine-viewport" class="min-h-[78vh]">
+
+        <!-- ==========================================
+             PÁGINA 0: PORTADA EDITORIAL DE REVISTA
+             ========================================== -->
+        <section id="page-portada" class="page-view active-page" aria-label="Portada Editorial Michi Café">
+            <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1800&q=85"
+                 onerror="this.src='https://placehold.co/1600x900/2A1810/FAF7F2?text=Michi+Caf%C3%A9'"
+                 alt="Horneado artesanal de masa madre y especialidad en Michi Café"
+                 class="portada-ken-burns">
+            <div class="portada-scrim"></div>
+            <div class="portada-grain"></div>
+
+            <div class="relative z-10 h-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-6 sm:py-8 lg:py-10 flex flex-col justify-between">
+                
+                <!-- Masthead Editorial Superior (con margen libre derecho para pestaña doblada) -->
+                <header class="flex items-center justify-between gap-3 border-b border-[#F8F3EC]/20 pb-4 pr-14 sm:pr-20">
+                    <span class="eyebrow text-[8.5px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.18em] text-[#FAF7F2]/85">
+                        <span class="hidden sm:inline">EDICIÓN </span>JIUTEPEC · ZARAGOZA 13
+                    </span>
+
+                    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                        <svg viewBox="0 0 64 58" class="w-7 h-7 sm:w-9 sm:h-9 text-[#FAF7F2] shrink-0" fill="none" aria-hidden="true">
+                            <path class="portada-cup-steam" d="M25 13 C23 9, 27 6, 25 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path class="portada-cup-steam s2" d="M32 11 C30 7, 34 4, 32 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path class="portada-cup-steam s3" d="M39 13 C37 9, 41 6, 39 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path class="portada-cup-draw" d="M16 24 C15 15, 21 15, 26 21" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <path d="M18 22 C17.5 18, 21 18, 24 21" fill="#F58C86"/>
+                            <path class="portada-cup-draw" d="M48 24 C49 15, 43 15, 38 21" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <path d="M46 22 C46.5 18, 43 18, 40 21" fill="#F58C86"/>
+                            <path class="portada-cup-draw" d="M49 28 C58 28, 58 41, 47 42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path class="portada-cup-draw" d="M14 23 C14 43, 22 48, 32 48 C42 48, 50 43, 50 23 Z" fill="rgba(42,24,16,0.48)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <path d="M30 33 L32 35 L34 33" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                            <line x1="24" y1="33" x2="19" y2="32" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                            <line x1="24" y1="35" x2="19" y2="35" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                            <line x1="40" y1="33" x2="45" y2="32" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                            <line x1="40" y1="35" x2="45" y2="35" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                            <ellipse cx="32" cy="50" rx="22" ry="4" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                        <div class="text-left">
+                            <span class="font-editorial text-lg sm:text-2xl text-[#FAF7F2] block leading-none tracking-tight whitespace-nowrap">Michi Café</span>
+                            <span class="block text-[7.5px] sm:text-[8.5px] tracking-[0.2em] sm:tracking-[0.24em] uppercase text-michi-gold mt-0.5 whitespace-nowrap">Cafetería de Autor</span>
+                        </div>
+                    </div>
+
+                    <span class="hidden md:inline font-tech text-[10px] tracking-[0.18em] uppercase text-[#FAF7F2]/85 text-right whitespace-nowrap">
+                        MASA MADRE 24H · CAFÉ DE AUTOR
+                    </span>
+                </header>
+
+                <!-- Bloque Central Protagonista -->
+                <div class="max-w-5xl my-auto py-4 space-y-4 sm:space-y-5">
+                    <span class="portada-mask-line">
+                        <span class="portada-line-inner d1 font-tech text-[10px] sm:text-[11px] tracking-[0.24em] uppercase text-michi-gold">
+                            PANADERÍA DE FERMENTACIÓN LENTA · WAFFLES · ESPECIALIDAD
+                        </span>
+                    </span>
+
+                    <h1 class="font-editorial text-3xl sm:text-4xl lg:text-[52px] xl:text-[58px] text-[#FAF7F2] leading-[1.08] tracking-tight">
+                        <span class="portada-mask-line">
+                            <span class="portada-line-inner d2">El refugio donde el pan reposa 24 horas</span>
+                        </span>
+                        <span class="portada-mask-line">
+                            <span class="portada-line-inner d3">y el café se sirve al momento.</span>
+                        </span>
+                    </h1>
+
+                    <span class="portada-mask-line">
+                        <span class="portada-line-inner d4 text-sm sm:text-base text-[#FAF7F2]/85 max-w-xl leading-relaxed">
+                            Zaragoza 13, Pueblo de Progreso · Horneado tibio diario a las 17:00 h.
+                        </span>
+                    </span>
+                </div>
+
+                <!-- Franja Inferior Editorial Translúcida -->
+                <div data-no-flip class="bg-[#1C0F09]/55 backdrop-blur-md border border-[#F8F3EC]/20 p-4 sm:p-5 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-center">
+                    
+                    <!-- Bloque 1: Horario Hoy -->
+                    <div class="lg:col-span-4 space-y-1.5 border-b lg:border-b-0 lg:border-r border-[#F8F3EC]/15 pb-3 lg:pb-0 lg:pr-5">
+                        <span class="font-tech text-[9.5px] tracking-[0.2em] uppercase text-michi-gold block">HORARIO DE HOY</span>
+                        <p class="text-xs sm:text-[13px] text-[#FAF7F2] font-medium">
+                            Lun–Vie 09:00–21:00 · Sáb–Dom 10:00–21:30
+                        </p>
+                        <div class="flex items-center gap-2 pt-0.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 bake-pulse-dot shrink-0"></span>
+                            <span id="portadaLiveStatus" class="font-tech text-[10px] text-[#FAF7F2]/80">Barra activa · Horneado tibio 17:00 h</span>
+                        </div>
+                    </div>
+
+                    <!-- Bloque 2: Accesos Directos Rápidos -->
+                    <div class="lg:col-span-4 space-y-2 border-b lg:border-b-0 lg:border-r border-[#F8F3EC]/15 pb-3 lg:pb-0 lg:pr-5">
+                        <span class="font-tech text-[9.5px] tracking-[0.2em] uppercase text-[#FAF7F2]/70 block">ACCESO DIRECTO DE EDICIÓN</span>
+                        <div class="flex flex-wrap gap-x-5 gap-y-2">
+                            <button type="button" onclick="navigateToPage('colecciones', 'todos')" class="eyebrow text-[10px] text-[#FAF7F2] hover:text-michi-gold border-b border-transparent hover:border-michi-gold pb-0.5 transition-colors">Menú</button>
+                            <button type="button" onclick="navigateToPage('waffle')" class="eyebrow text-[10px] text-[#FAF7F2] hover:text-michi-gold border-b border-transparent hover:border-michi-gold pb-0.5 transition-colors">Taller de Waffle</button>
+                            <button type="button" onclick="navigateToPage('nosotros')" class="eyebrow text-[10px] text-[#FAF7F2] hover:text-michi-gold border-b border-transparent hover:border-michi-gold pb-0.5 transition-colors">Michi Club</button>
+                            <button type="button" onclick="navigateToPage('sucursal')" class="eyebrow text-[10px] text-[#FAF7F2] hover:text-michi-gold border-b border-transparent hover:border-michi-gold pb-0.5 transition-colors">Ubicación</button>
+                        </div>
+                    </div>
+
+                    <!-- Bloque 3: CTA Principal + Guía Gestual -->
+                    <div class="lg:col-span-4 flex flex-col items-start lg:items-end gap-2">
+                        <button type="button" onclick="navigateToPage('inicio')" class="btn-editorial w-full sm:w-auto px-6 py-3.5 bg-michi-surface text-michi-mochaDark hover:bg-white eyebrow text-[10px] text-center">
+                            Abrir Menú y Experiencia →
+                        </button>
+                        <span class="text-[10.5px] text-[#FAF7F2]/75 lg:text-right">
+                            Desliza desde la derecha o dobla la esquina superior para entrar.
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+        </section>
 
         <!-- ==========================================
              PÁGINA 1: INICIO (HOME EDITORIAL · ATRACCIÓN)
              ========================================== -->
-        <section id="page-inicio" class="page-view active-page">
+        <section id="page-inicio" class="page-view">
             
             <!-- Hero Asimétrico Editorial -->
             <div class="border-b border-michi-line bg-michi-surface/55">
@@ -512,7 +1454,7 @@
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
                         
                         <!-- Columna Editorial Izquierda -->
-                        <div class="lg:col-span-6 space-y-7 reveal-item">
+                        <div class="lg:col-span-6 space-y-7 hero-choreo">
                             <div class="inline-flex items-center gap-2.5 border border-michi-gold/60 bg-michi-card px-3.5 py-1.5">
                                 <span class="font-tech text-[10px] text-michi-gold">EST. JIUTEPEC</span>
                                 <span class="w-1 h-1 rounded-full bg-michi-mocha"></span>
@@ -520,7 +1462,8 @@
                             </div>
 
                             <h1 class="font-editorial text-4xl sm:text-5xl lg:text-[58px] text-michi-mochaDark leading-[1.05]">
-                                Momentos que ronronean contigo.
+                                <span class="hero-title-mask"><span class="hero-title-inner" style="transition-delay: 80ms;">Momentos que</span></span>
+                                <span class="hero-title-mask"><span class="hero-title-inner" style="transition-delay: 190ms;">ronronean contigo.</span></span>
                             </h1>
 
                             <p class="text-sm sm:text-base text-michi-muted leading-relaxed max-w-xl">
@@ -557,9 +1500,9 @@
                         </div>
 
                         <!-- Composición Fotográfica Derecha -->
-                        <div class="lg:col-span-6 reveal-item">
+                        <div id="heroParallaxCol" class="lg:col-span-6 hero-choreo" style="transition-delay: 140ms;">
                             <div class="grid grid-cols-12 gap-4 items-end">
-                                <div onclick="navigateToPage('waffle')" class="col-span-7 border border-michi-line bg-michi-card p-2.5 cursor-pointer group">
+                                <div onclick="navigateToPage('waffle')" class="col-span-7 editorial-card-lift border border-michi-line bg-michi-card p-2.5 cursor-pointer group">
                                     <div class="editorial-photo-wrap aspect-[4/5]">
                                         <img src="https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=900&q=85" 
                                              onerror="this.src='https://placehold.co/720x900/F3EDE2/6B3E20?text=Waffle+Michi'"
@@ -576,7 +1519,7 @@
                                 </div>
 
                                 <div class="col-span-5 space-y-4">
-                                    <div onclick="openQuickViewModal('pan-masa-madre')" class="border border-michi-line bg-michi-card p-2.5 cursor-pointer group">
+                                    <div onclick="openQuickViewModal('pan-masa-madre')" class="editorial-card-lift border border-michi-line bg-michi-card p-2.5 cursor-pointer group">
                                         <div class="editorial-photo-wrap aspect-square">
                                             <img src="https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=600&q=85" 
                                                  onerror="this.src='https://placehold.co/500x500/F3EDE2/6B3E20?text=Masa+Madre'"
@@ -590,7 +1533,10 @@
                                     </div>
 
                                     <div class="border border-michi-gold/60 bg-michi-card p-4 space-y-2">
-                                        <span class="font-tech text-[9.5px] tracking-widest uppercase text-michi-gold block">HORA DEL HORNEADO</span>
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-michi-gold bake-pulse-dot shrink-0"></span>
+                                            <span class="font-tech text-[9.5px] tracking-widest uppercase text-michi-gold block">HORA DEL HORNEADO</span>
+                                        </div>
                                         <p class="text-xs text-michi-muted leading-relaxed">
                                             Todos los días a las <strong class="text-michi-mochaDark font-medium">17:00 h</strong> sale nuestro pan de masa madre tibio del horno.
                                         </p>
@@ -637,7 +1583,7 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-9">
-                    <div onclick="navigateToPage('colecciones', 'waffles')" class="group cursor-pointer reveal-item">
+                    <div onclick="navigateToPage('colecciones', 'waffles')" class="editorial-card-lift group cursor-pointer reveal-item">
                         <div class="editorial-photo-wrap aspect-[4/5] border border-michi-line mb-4">
                             <img src="https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=800&q=85" 
                                  onerror="this.src='https://placehold.co/600x750/F3EDE2/6B3E20?text=Waffles+Personalizables'"
@@ -656,7 +1602,7 @@
                         </div>
                     </div>
 
-                    <div onclick="navigateToPage('colecciones', 'bebidas')" class="group cursor-pointer reveal-item">
+                    <div onclick="navigateToPage('colecciones', 'bebidas')" class="editorial-card-lift group cursor-pointer reveal-item" style="transition-delay: 80ms;">
                         <div class="editorial-photo-wrap aspect-[4/5] border border-michi-line mb-4">
                             <img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=800&q=85" 
                                  onerror="this.src='https://placehold.co/600x750/F3EDE2/6B3E20?text=Bebidas+Frias+y+Calientes'"
@@ -675,7 +1621,7 @@
                         </div>
                     </div>
 
-                    <div onclick="navigateToPage('colecciones', 'reposteria')" class="group cursor-pointer reveal-item">
+                    <div onclick="navigateToPage('colecciones', 'reposteria')" class="editorial-card-lift group cursor-pointer reveal-item" style="transition-delay: 160ms;">
                         <div class="editorial-photo-wrap aspect-[4/5] border border-michi-line mb-4">
                             <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=85" 
                                  onerror="this.src='https://placehold.co/600x750/F3EDE2/6B3E20?text=Panaderia+y+Reposteria'"
@@ -772,23 +1718,24 @@
             </div>
 
             <!-- Barra de Filtros, Buscador y Ordenamiento -->
-            <div class="sticky top-20 z-30 bg-michi-bg/95 backdrop-blur-md border-b border-michi-line">
+            <div data-no-flip class="sticky top-20 z-30 bg-michi-bg/95 backdrop-blur-md border-b border-michi-line">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     
-                    <div class="flex items-center space-x-6 overflow-x-auto no-scrollbar border-b lg:border-b-0 border-michi-line pb-2.5 lg:pb-0">
-                        <button onclick="setCollectionCategory('todos')" data-cat-tab="todos" class="cat-tab eyebrow whitespace-nowrap pb-1.5 border-b-2 border-michi-mocha text-michi-mochaDark">
+                    <div id="catTabsBar" data-no-flip class="relative flex items-center space-x-6 overflow-x-auto no-scrollbar border-b lg:border-b-0 border-michi-line pb-2.5 lg:pb-0">
+                        <span id="catSlidingPill" aria-hidden="true"></span>
+                        <button onclick="setCollectionCategory('todos')" data-cat-tab="todos" class="cat-tab relative z-10 eyebrow whitespace-nowrap pb-1.5 border-b-2 border-transparent text-michi-mochaDark transition-colors">
                             Todo
                         </button>
-                        <button onclick="setCollectionCategory('waffles')" data-cat-tab="waffles" class="cat-tab eyebrow whitespace-nowrap pb-1.5 border-b-2 border-transparent text-michi-muted hover:text-michi-mochaDark">
+                        <button onclick="setCollectionCategory('waffles')" data-cat-tab="waffles" class="cat-tab relative z-10 eyebrow whitespace-nowrap pb-1.5 border-b-2 border-transparent text-michi-muted hover:text-michi-mochaDark transition-colors">
                             Waffles Personalizables
                         </button>
-                        <button onclick="setCollectionCategory('bebidas')" data-cat-tab="bebidas" class="cat-tab eyebrow whitespace-nowrap pb-1.5 border-b-2 border-transparent text-michi-muted hover:text-michi-mochaDark">
+                        <button onclick="setCollectionCategory('bebidas')" data-cat-tab="bebidas" class="cat-tab relative z-10 eyebrow whitespace-nowrap pb-1.5 border-b-2 border-transparent text-michi-muted hover:text-michi-mochaDark transition-colors">
                             Bebidas Frías &amp; Calientes
                         </button>
-                        <button onclick="setCollectionCategory('reposteria')" data-cat-tab="reposteria" class="cat-tab eyebrow whitespace-nowrap pb-1.5 border-b-2 border-transparent text-michi-muted hover:text-michi-mochaDark">
+                        <button onclick="setCollectionCategory('reposteria')" data-cat-tab="reposteria" class="cat-tab relative z-10 eyebrow whitespace-nowrap pb-1.5 border-b-2 border-transparent text-michi-muted hover:text-michi-mochaDark transition-colors">
                             Repostería &amp; Masa Madre
                         </button>
-                        <button onclick="setCollectionCategory('combos')" data-cat-tab="combos" class="cat-tab eyebrow whitespace-nowrap pb-1.5 border-b-2 border-transparent text-michi-muted hover:text-michi-mochaDark">
+                        <button onclick="setCollectionCategory('combos')" data-cat-tab="combos" class="cat-tab relative z-10 eyebrow whitespace-nowrap pb-1.5 border-b-2 border-transparent text-michi-muted hover:text-michi-mochaDark transition-colors">
                             Paquetes Combo Michi
                         </button>
                     </div>
@@ -941,22 +1888,25 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 space-y-16">
                 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8 border-b border-michi-line pb-16">
-                    <div class="border border-michi-line bg-michi-card p-7 space-y-3">
+                    <div class="reveal-item editorial-card-lift border border-michi-line bg-michi-card p-7 space-y-3">
                         <span class="font-tech text-xs text-michi-gold">01 · PANADERÍA DE AUTOR</span>
+                        <div class="pillar-rule h-[1.5px] w-10 bg-michi-gold"></div>
                         <h3 class="font-editorial text-2xl text-michi-mochaDark">Masa Madre 24 Horas</h3>
                         <p class="text-xs sm:text-sm text-michi-muted leading-relaxed">
                             Nuestro pan de molde de 700 g se elabora mediante fermentación lenta de 24 horas sin conservadores, logrando bajo índice glucémico, corteza dorada y miga alveolada.
                         </p>
                     </div>
-                    <div class="border border-michi-line bg-michi-card p-7 space-y-3">
+                    <div class="reveal-item editorial-card-lift border border-michi-line bg-michi-card p-7 space-y-3" style="transition-delay: 85ms;">
                         <span class="font-tech text-xs text-michi-gold">02 · SUSTENTABILIDAD</span>
+                        <div class="pillar-rule h-[1.5px] w-10 bg-michi-gold"></div>
                         <h3 class="font-editorial text-2xl text-michi-mochaDark">Avena &amp; Empaque Ecológico</h3>
                         <p class="text-xs sm:text-sm text-michi-muted leading-relaxed">
                             Horneamos galletas artesanales de avena (como nuestra versión con frosting Lotus Biscoff) y las entregamos en cajas de cartón reciclable con el sello de Michi Café.
                         </p>
                     </div>
-                    <div class="border border-michi-line bg-michi-card p-7 space-y-3">
+                    <div class="reveal-item editorial-card-lift border border-michi-line bg-michi-card p-7 space-y-3" style="transition-delay: 170ms;">
                         <span class="font-tech text-xs text-michi-gold">03 · BIENESTAR FELINO</span>
+                        <div class="pillar-rule h-[1.5px] w-10 bg-michi-gold"></div>
                         <h3 class="font-editorial text-2xl text-michi-mochaDark">Refugio &amp; Higiene Cero Olores</h3>
                         <p class="text-xs sm:text-sm text-michi-muted leading-relaxed">
                             Operamos bajo protocolo de sanitización hipoalergénica cada 45 minutos, música ambiental suave y servicio de barra menor a 10 minutos por orden.
@@ -975,7 +1925,8 @@
                             </p>
                         </div>
 
-                        <div class="bg-michi-card border border-michi-mocha p-5 sm:p-6 space-y-4">
+                        <div id="loyaltyCardShell" data-no-flip class="loyalty-card-shell relative overflow-hidden bg-michi-card border border-michi-mocha p-5 sm:p-6 space-y-4 will-change-transform transition-transform duration-300">
+                            <div class="loyalty-shimmer-layer" aria-hidden="true"></div>
                             <div class="flex items-center justify-between border-b border-michi-line pb-3">
                                 <div>
                                     <span class="font-editorial text-xl text-michi-mochaDark block">Michi Café</span>
@@ -1226,15 +2177,19 @@
                                     <option value="Reclamación o Revocación de Compra (PROFECO)">Reclamación, Garantía o Revocación de Compra (PROFECO · 5 días)</option>
                                 </select>
                             </div>
-                            <div id="arcoTypeBox" class="hidden p-4 bg-michi-surface/75 border border-michi-mocha/50 space-y-2">
-                                <label class="eyebrow text-[10px] text-michi-mochaDark block">Derecho ARCO específico a ejercer (INAI / LFPDPPP) *</label>
-                                <select id="contactArcoRight" class="w-full px-3.5 py-2 bg-michi-card border border-michi-line text-xs text-michi-ink focus:outline-none focus:border-michi-mocha">
-                                    <option value="Acceso">Acceso — Conocer qué datos personales conservamos</option>
-                                    <option value="Rectificación">Rectificación — Actualizar o corregir tus datos</option>
-                                    <option value="Cancelación">Cancelación — Eliminar tus datos de nuestros registros</option>
-                                    <option value="Oposición">Oposición — Revocar consentimiento para fines secundarios</option>
-                                </select>
-                                <p class="text-[11px] text-michi-muted">Recibirás un folio de seguimiento con respuesta máxima en 20 días hábiles.</p>
+                            <div id="arcoTypeBox" class="accordion-grid">
+                                <div class="accordion-inner">
+                                    <div class="p-4 bg-michi-surface/75 border border-michi-mocha/50 space-y-2 mt-1">
+                                        <label class="eyebrow text-[10px] text-michi-mochaDark block">Derecho ARCO específico a ejercer (INAI / LFPDPPP) *</label>
+                                        <select id="contactArcoRight" class="w-full px-3.5 py-2 bg-michi-card border border-michi-line text-xs text-michi-ink focus:outline-none focus:border-michi-mocha">
+                                            <option value="Acceso">Acceso — Conocer qué datos personales conservamos</option>
+                                            <option value="Rectificación">Rectificación — Actualizar o corregir tus datos</option>
+                                            <option value="Cancelación">Cancelación — Eliminar tus datos de nuestros registros</option>
+                                            <option value="Oposición">Oposición — Revocar consentimiento para fines secundarios</option>
+                                        </select>
+                                        <p class="text-[11px] text-michi-muted">Recibirás un folio de seguimiento con respuesta máxima en 20 días hábiles.</p>
+                                    </div>
+                                </div>
                             </div>
                             <div>
                                 <label class="eyebrow text-[10px] text-michi-muted block mb-1.5">Mensaje *</label>
@@ -1260,8 +2215,8 @@
                                 </div>
                             </div>
 
-                            <button type="submit" class="btn-editorial px-8 py-3.5 bg-michi-mocha hover:bg-michi-mochaDark text-white eyebrow">
-                                Enviar Consulta Protegida
+                            <button id="contactSubmitBtn" type="submit" class="btn-editorial px-8 py-3.5 bg-michi-mocha hover:bg-michi-mochaDark text-white eyebrow inline-flex items-center justify-center gap-2 transition-colors">
+                                <span id="contactSubmitLabel">Enviar Consulta Protegida</span>
                             </button>
 
                             <p id="contactFormReceipt" class="hidden text-xs text-michi-ok border border-michi-ok/40 bg-michi-bg p-3"></p>
@@ -1289,16 +2244,16 @@
 
                     <!-- Índice Rápido Editorial -->
                     <div class="mt-7 flex flex-wrap gap-3">
-                        <button onclick="scrollToLegalSection('sec-privacidad')" class="btn-sweep px-4 py-2.5 border border-michi-mocha bg-michi-card text-michi-mochaDark eyebrow text-[10px]">
+                        <button onclick="scrollToLegalSection('sec-privacidad')" data-legal-pill="sec-privacidad" class="legal-pill-btn btn-sweep px-4 py-2.5 border border-michi-mocha bg-michi-mochaDark text-michi-bg eyebrow text-[10px]">
                             01 · Aviso de Privacidad
                         </button>
-                        <button onclick="scrollToLegalSection('sec-devoluciones')" class="btn-sweep px-4 py-2.5 border border-michi-mocha bg-michi-card text-michi-mochaDark eyebrow text-[10px]">
+                        <button onclick="scrollToLegalSection('sec-devoluciones')" data-legal-pill="sec-devoluciones" class="legal-pill-btn btn-sweep px-4 py-2.5 border border-michi-mocha bg-michi-card text-michi-mochaDark eyebrow text-[10px]">
                             02 · Descuentos y Devoluciones
                         </button>
-                        <button onclick="scrollToLegalSection('sec-alimentos')" class="btn-sweep px-4 py-2.5 border border-michi-mocha bg-michi-card text-michi-mochaDark eyebrow text-[10px]">
+                        <button onclick="scrollToLegalSection('sec-alimentos')" data-legal-pill="sec-alimentos" class="legal-pill-btn btn-sweep px-4 py-2.5 border border-michi-mocha bg-michi-card text-michi-mochaDark eyebrow text-[10px]">
                             03 · Normativa Legal (Alimentos)
                         </button>
-                        <button onclick="scrollToLegalSection('sec-ciberseguridad')" class="btn-sweep px-4 py-2.5 border border-michi-mocha bg-michi-card text-michi-mochaDark eyebrow text-[10px]">
+                        <button onclick="scrollToLegalSection('sec-ciberseguridad')" data-legal-pill="sec-ciberseguridad" class="legal-pill-btn btn-sweep px-4 py-2.5 border border-michi-mocha bg-michi-card text-michi-mochaDark eyebrow text-[10px]">
                             04 · Ciberseguridad &amp; PCI DSS
                         </button>
                     </div>
@@ -1714,7 +2669,7 @@
     <!-- ==========================================
          BARRA DE NAVEGACIÓN INFERIOR MÓVIL CON ICONOS SVG FINOS DE 1.5PX
          ========================================== -->
-    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-michi-bg/95 backdrop-blur-md border-t border-michi-line z-30 grid grid-cols-5 h-16">
+    <nav id="mobileBottomNav" data-no-flip class="lg:hidden fixed bottom-0 left-0 right-0 bg-michi-bg/95 backdrop-blur-md border-t border-michi-line z-30 grid grid-cols-5 h-16">
         <button onclick="navigateToPage('inicio')" class="flex flex-col items-center justify-center gap-1 text-michi-mochaDark hover:text-michi-mocha">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                 <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/>
@@ -1752,7 +2707,7 @@
          ========================================== -->
     <div id="cartOverlay" onclick="toggleCartDrawer(false)" class="fixed inset-0 bg-black/35 z-50 hidden backdrop-blur-[1px]"></div>
 
-    <aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full sm:w-[440px] bg-michi-bg z-50 border-l border-michi-line transform translate-x-full slide-panel flex flex-col">
+    <aside id="cartDrawer" data-no-flip class="fixed top-0 right-0 h-full w-full sm:w-[440px] bg-michi-bg z-50 border-l border-michi-line transform translate-x-full slide-panel flex flex-col">
         
         <div class="px-6 py-5 border-b border-michi-line flex items-center justify-between shrink-0">
             <div>
@@ -1799,6 +2754,15 @@
 
         <!-- Pie de Bolsa con Desglose Transparente (PROFECO Art. 76 BIS: Subtotal + IVA 16% + Envío) -->
         <div class="p-5 bg-michi-bg border-t border-michi-line space-y-3 shrink-0">
+            <div id="cartShippingProgressWrap" class="hidden pb-2 border-b border-michi-line/70 space-y-1.5">
+                <div class="flex items-center justify-between text-[10px]">
+                    <span id="cartShippingProgressText" class="text-michi-mochaDark font-medium">Envío local Jiutepec gratis desde $150 MXN</span>
+                    <span id="cartShippingProgressPct" class="font-tech text-michi-mocha">0%</span>
+                </div>
+                <div class="w-full h-1 bg-michi-surface overflow-hidden">
+                    <div id="cartShippingProgressFill" class="h-full bg-michi-mocha transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
             <div id="cartBreakdownBox" class="space-y-1.5 text-xs">
                 <div class="flex items-center justify-between text-michi-muted">
                     <span>Subtotal (sin IVA)</span>
@@ -1825,8 +2789,8 @@
     <!-- ==========================================
          MODAL DE VISTA RÁPIDA EDITORIAL (QUICK VIEW · AVERIGUACIÓN)
          ========================================== -->
-    <div id="quickViewModal" class="fixed inset-0 bg-black/45 z-50 hidden flex items-center justify-center p-4 backdrop-blur-[1px]">
-        <div class="bg-michi-bg border border-michi-line max-w-2xl w-full overflow-hidden max-h-[90vh] overflow-y-auto">
+    <div id="quickViewModal" data-no-flip class="editorial-modal-backdrop fixed inset-0 bg-black/45 z-50 hidden flex items-center justify-center p-4 backdrop-blur-[1px]">
+        <div class="editorial-modal-panel bg-michi-bg border border-michi-line max-w-2xl w-full overflow-hidden max-h-[90vh] overflow-y-auto">
             <div class="grid grid-cols-1 md:grid-cols-12">
                 <div class="md:col-span-5 bg-michi-surface relative aspect-[4/5] md:aspect-auto">
                     <img id="qvImage" src="" alt="" class="w-full h-full object-cover">
@@ -1876,8 +2840,11 @@
     <!-- ==========================================
          MODAL DE PERSONALIZACIÓN Y VARIANTES DEL CATÁLOGO
          ========================================== -->
-    <div id="productModal" class="fixed inset-0 bg-black/45 z-50 hidden flex items-center justify-center p-4 backdrop-blur-[1px]">
-        <div class="bg-michi-bg border border-michi-mocha max-w-lg w-full p-6 sm:p-8 space-y-5 max-h-[90vh] overflow-y-auto">
+    <div id="productModal" data-no-flip class="editorial-modal-backdrop fixed inset-0 bg-black/45 z-50 hidden flex items-center justify-center p-4 backdrop-blur-[1px]">
+        <div id="productModalPanel" class="editorial-modal-panel bg-michi-bg border border-michi-mocha max-w-lg w-full p-6 sm:p-8 space-y-5 max-h-[90vh] overflow-y-auto">
+            <div id="productModalDragHandle" class="sm:hidden flex justify-center pt-0.5 pb-2 -mt-2 touch-none cursor-grab" aria-hidden="true">
+                <span class="w-10 h-1 rounded-full bg-michi-line"></span>
+            </div>
             <div class="flex items-start justify-between border-b border-michi-line pb-4">
                 <div>
                     <span id="modalEyebrow" class="font-tech text-[10px] text-michi-gold uppercase tracking-widest block"></span>
@@ -1896,7 +2863,7 @@
             <div class="pt-4 border-t border-michi-line flex items-center justify-between gap-4">
                 <div>
                     <span class="eyebrow text-[9.5px] text-michi-muted block">PRECIO SELECCIONADO</span>
-                    <span id="modalPriceDisplay" class="font-tech text-lg font-semibold text-michi-mochaDark">$0.00 MXN</span>
+                    <span id="modalPriceDisplay" class="font-tech text-lg font-semibold text-michi-mochaDark inline-block">$0.00 MXN</span>
                     <span class="block text-[9.5px] text-michi-muted">IVA incluido</span>
                 </div>
                 <button id="modalSubmitBtn" type="button" class="btn-editorial px-6 py-3.5 bg-michi-mocha hover:bg-michi-mochaDark text-white eyebrow">
@@ -1909,8 +2876,8 @@
     <!-- ==========================================
          MODAL DE AUTENTICACIÓN 3DSECURE 2.0 (SANDBOX ANTIFRAUDE)
          ========================================== -->
-    <div id="threeDSModal" class="fixed inset-0 bg-black/55 z-[60] hidden flex items-center justify-center p-4 backdrop-blur-[1px]">
-        <div class="bg-michi-bg border border-michi-mocha max-w-md w-full p-6 sm:p-7 space-y-5">
+    <div id="threeDSModal" data-no-flip class="editorial-modal-backdrop fixed inset-0 bg-black/55 z-[60] hidden flex items-center justify-center p-4 backdrop-blur-[1px]">
+        <div id="threeDSModalPanel" class="editorial-modal-panel bg-michi-bg border border-michi-mocha max-w-md w-full p-6 sm:p-7 space-y-5">
             <div class="flex items-center justify-between border-b border-michi-line pb-3.5">
                 <div>
                     <span class="font-tech text-[9.5px] text-michi-gold uppercase tracking-widest block">AUTENTICACIÓN DE DOS PASOS · PCI DSS SAQ A</span>
@@ -1965,14 +2932,20 @@
     <!-- ==========================================
          MODAL DE CONFIRMACIÓN DE COMPRA + WHATSAPP + APOLOGÍA
          ========================================== -->
-    <div id="orderConfirmedModal" class="fixed inset-0 bg-black/45 z-50 hidden flex items-center justify-center p-4 backdrop-blur-[1px]">
-        <div class="bg-michi-bg border border-michi-mocha max-w-md w-full p-7 sm:p-8 space-y-6">
-            <div class="border-b border-michi-line pb-4">
-                <span class="eyebrow text-[10px] text-michi-mocha block">ORDEN REGISTRADA CON ÉXITO</span>
-                <h3 class="font-editorial text-3xl text-michi-mochaDark mt-1">Pedido Confirmado</h3>
-                <p class="text-xs text-michi-muted mt-1">
-                    Tu pedido ya se registró en el tablero interno de Michi Café. Confírmalo por WhatsApp para seguimiento inmediato.
-                </p>
+    <div id="orderConfirmedModal" data-no-flip class="editorial-modal-backdrop fixed inset-0 bg-black/45 z-50 hidden flex items-center justify-center p-4 backdrop-blur-[1px]">
+        <div class="editorial-modal-panel bg-michi-bg border border-michi-mocha max-w-md w-full p-7 sm:p-8 space-y-6">
+            <div class="border-b border-michi-line pb-4 flex items-start justify-between gap-3">
+                <div>
+                    <span class="eyebrow text-[10px] text-michi-mocha block">ORDEN REGISTRADA CON ÉXITO</span>
+                    <h3 class="font-editorial text-3xl text-michi-mochaDark mt-1">Pedido Confirmado</h3>
+                    <p class="text-xs text-michi-muted mt-1">
+                        Tu pedido ya se registró en el tablero interno de Michi Café. Confírmalo por WhatsApp para seguimiento inmediato.
+                    </p>
+                </div>
+                <svg id="orderConfirmedCheckSvg" class="w-9 h-9 text-michi-ok shrink-0 mt-1" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="14" cy="14" r="12"></circle>
+                    <polyline points="8.5 14.5 12.2 18.2 19.5 10.5"></polyline>
+                </svg>
             </div>
 
             <div id="orderConfirmedDetails" class="bg-michi-surface p-4 border border-michi-line text-xs space-y-2"></div>
@@ -1996,7 +2969,7 @@
     <!-- ==========================================
          MICHIBOX: ASISTENTE CON IA + POSTVENTA + WHATSAPP BUSINESS
          ========================================== -->
-    <div id="michiBoxWindow" class="michibox-popup hidden-box bg-michi-bg border border-michi-mocha flex flex-col overflow-hidden">
+    <div id="michiBoxWindow" data-no-flip class="michibox-popup hidden-box bg-michi-bg border border-michi-mocha flex flex-col overflow-hidden">
         
         <div class="px-4 py-3 bg-michi-mochaDark text-michi-bg flex items-center justify-between shrink-0">
             <div class="flex items-center gap-2.5">
@@ -2065,7 +3038,7 @@
     </div>
 
     <!-- Botón Flotante MichiBox -->
-    <div class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40">
+    <div id="michiBoxFloatingWrap" data-no-flip class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40">
         <button onclick="toggleMichiBox()" class="btn-editorial bg-michi-mochaDark hover:bg-michi-mocha text-michi-bg px-4 py-3 rounded-full border border-michi-mocha flex items-center gap-2.5 shadow-md focus:outline-none">
             <svg class="w-4 h-4 text-michi-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
@@ -2320,7 +3293,8 @@
            ----------------------------------------------------------- */
         const RECAPTCHA_V3_SITE_KEY = ''; // Opcional: coloca tu Site Key de Google reCAPTCHA v3 para dominio productivo
 
-        let currentPage = 'inicio';
+        let currentPage = 'portada';
+        let lastAddedOrderFolio = null;
         let activeCollectionCat = 'todos';
         let cart = [];
         let isCheckoutStep = false;
@@ -2625,17 +3599,836 @@
         }
 
         /* -----------------------------------------------------------
-           5. NAVEGACIÓN MULTI-PÁGINA CON CORTINA EDITORIAL Y REVEAL
+           5. MOTOR DE REVISTA (60 FPS PAGE CURL) + SISTEMA DE ANIMACIONES
            ----------------------------------------------------------- */
         let revealObserver = null;
+        let legalSpyObserver = null;
+
+        const MAGAZINE_PAGES = [
+            { id: 'portada', shortLabel: 'PORTADA', folioLabel: '00 · PORTADA' },
+            { id: 'inicio', shortLabel: 'INICIO', folioLabel: '01 · INICIO' },
+            { id: 'colecciones', shortLabel: 'CATÁLOGO', folioLabel: '02 · CATÁLOGO' },
+            { id: 'waffle', shortLabel: 'WAFFLE', folioLabel: '03 · TALLER DE WAFFLE' },
+            { id: 'nosotros', shortLabel: 'ESENCIA', folioLabel: '04 · ESENCIA & CLUB' },
+            { id: 'sucursal', shortLabel: 'SUCURSAL', folioLabel: '05 · SUCURSAL' },
+            { id: 'legal', shortLabel: 'LEGAL', folioLabel: '06 · MARCO LEGAL' }
+        ];
+
+        function normalizePageId(pageId) {
+            const raw = String(pageId || '').trim().toLowerCase();
+            if (raw === 'esencia' || raw === 'club') return 'nosotros';
+            if (raw === 'catalogo') return 'colecciones';
+            if (raw === 'home') return 'inicio';
+            return raw;
+        }
+
+        const MotionUX = {
+            prefersReducedMotion() {
+                return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            },
+
+            syncHeaderMetrics() {
+                const shell = document.getElementById('siteHeaderShell');
+                if (shell && shell.offsetHeight > 0) {
+                    document.documentElement.style.setProperty('--header-total-h', shell.offsetHeight + 'px');
+                }
+            },
+
+            triggerSoftShake(el) {
+                if (!el || this.prefersReducedMotion()) return;
+                el.classList.remove('soft-shake');
+                void el.offsetWidth;
+                el.classList.add('soft-shake');
+                setTimeout(() => el.classList.remove('soft-shake'), 320);
+            },
+
+            openAnimatedModal(modalId) {
+                const modal = document.getElementById(modalId);
+                if (!modal) return;
+                modal.classList.remove('hidden');
+                if (this.prefersReducedMotion()) return;
+                modal.classList.add('modal-is-entering');
+                void modal.offsetWidth;
+                requestAnimationFrame(() => {
+                    modal.classList.remove('modal-is-entering');
+                });
+            },
+
+            closeAnimatedModal(modalId, onClosed) {
+                const modal = document.getElementById(modalId);
+                if (!modal || modal.classList.contains('hidden')) {
+                    if (onClosed) onClosed();
+                    return;
+                }
+                if (this.prefersReducedMotion()) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('modal-is-entering');
+                    if (onClosed) onClosed();
+                    return;
+                }
+                modal.classList.add('modal-is-entering');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('modal-is-entering');
+                    if (onClosed) onClosed();
+                }, 230);
+            },
+
+            updateNavSlidingIndicator(pageId) {
+                const nav = document.getElementById('desktopPrimaryNav');
+                const indicator = document.getElementById('navSlidingIndicator');
+                if (!nav || !indicator) return;
+                const activeBtn = nav.querySelector(`[data-nav="${pageId}"]`);
+                if (!activeBtn || activeBtn.offsetWidth === 0) {
+                    indicator.style.opacity = '0';
+                    return;
+                }
+                indicator.style.opacity = '1';
+                indicator.style.width = `${activeBtn.offsetWidth}px`;
+                indicator.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+            },
+
+            updateCatSlidingPill(catId) {
+                const bar = document.getElementById('catTabsBar');
+                const pill = document.getElementById('catSlidingPill');
+                if (!bar || !pill) return;
+                const activeBtn = bar.querySelector(`[data-cat-tab="${catId}"]`);
+                if (!activeBtn || activeBtn.offsetWidth === 0) {
+                    pill.style.opacity = '0';
+                    return;
+                }
+                pill.style.opacity = '1';
+                pill.style.width = `${activeBtn.offsetWidth}px`;
+                pill.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+            },
+
+            initHeaderAndHeroEffects() {
+                const syncAll = () => {
+                    this.syncHeaderMetrics();
+                    if (currentPage !== 'portada') {
+                        this.updateNavSlidingIndicator(currentPage);
+                    }
+                    if (currentPage === 'colecciones') {
+                        this.updateCatSlidingPill(activeCollectionCat);
+                    }
+                };
+
+                window.addEventListener('resize', syncAll, { passive: true });
+                window.addEventListener('scroll', () => {
+                    const shell = document.getElementById('siteHeaderShell');
+                    if (shell) {
+                        const scrolled = (window.scrollY || document.documentElement.scrollTop || 0) > 36 && currentPage !== 'portada';
+                        shell.classList.toggle('is-scrolled', scrolled);
+                        this.syncHeaderMetrics();
+                    }
+                    const heroCol = document.getElementById('heroParallaxCol');
+                    if (heroCol && currentPage === 'inicio' && window.innerWidth >= 1024 && !this.prefersReducedMotion()) {
+                        const y = Math.min(22, (window.scrollY || 0) * 0.035);
+                        heroCol.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+                    } else if (heroCol) {
+                        heroCol.style.transform = '';
+                    }
+                }, { passive: true });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        closeQuickViewModal();
+                        closeCustomizerModal();
+                        closeOrderConfirmedModal();
+                        toggleCartDrawer(false);
+                        toggleMobileNav(false);
+                        const win = document.getElementById('michiBoxWindow');
+                        if (win && !win.classList.contains('hidden-box')) toggleMichiBox();
+                    }
+                });
+            },
+
+            initLegalScrollSpy() {
+                const sectionIds = ['sec-privacidad', 'sec-devoluciones', 'sec-alimentos', 'sec-ciberseguridad'];
+                if (legalSpyObserver) legalSpyObserver.disconnect();
+                legalSpyObserver = new IntersectionObserver((entries) => {
+                    if (currentPage !== 'legal') return;
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            this.highlightLegalPill(entry.target.id);
+                        }
+                    });
+                }, { rootMargin: '-25% 0px -55% 0px', threshold: 0.05 });
+
+                sectionIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) legalSpyObserver.observe(el);
+                });
+            },
+
+            highlightLegalPill(secId) {
+                document.querySelectorAll('[data-legal-pill]').forEach(btn => {
+                    if (btn.dataset.legalPill === secId) {
+                        btn.classList.add('bg-michi-mochaDark', 'text-michi-bg');
+                        btn.classList.remove('bg-michi-card', 'text-michi-mochaDark');
+                    } else {
+                        btn.classList.remove('bg-michi-mochaDark', 'text-michi-bg');
+                        btn.classList.add('bg-michi-card', 'text-michi-mochaDark');
+                    }
+                });
+            },
+
+            initLoyalty3DTilt() {
+                const card = document.getElementById('loyaltyCardShell');
+                if (!card) return;
+                card.addEventListener('pointermove', (e) => {
+                    if (e.pointerType !== 'mouse' || this.prefersReducedMotion()) return;
+                    const rect = card.getBoundingClientRect();
+                    const nx = ((e.clientX - rect.left) / rect.width) - 0.5;
+                    const ny = ((e.clientY - rect.top) / rect.height) - 0.5;
+                    const rx = (-ny * 6).toFixed(2);
+                    const ry = (nx * 6).toFixed(2);
+                    card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+                });
+                card.addEventListener('pointerleave', () => {
+                    card.style.transform = '';
+                });
+            },
+
+            initProductModalSwipeDismiss() {
+                const handle = document.getElementById('productModalDragHandle');
+                const panel = document.getElementById('productModalPanel');
+                if (!handle || !panel) return;
+                let startY = null;
+                let dragDy = 0;
+
+                handle.addEventListener('pointerdown', (e) => {
+                    if (window.innerWidth >= 640) return;
+                    startY = e.clientY;
+                    dragDy = 0;
+                    panel.style.transition = 'none';
+                    try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+                });
+
+                handle.addEventListener('pointermove', (e) => {
+                    if (startY === null) return;
+                    dragDy = Math.max(0, e.clientY - startY);
+                    panel.style.transform = `translate3d(0, ${dragDy.toFixed(1)}px, 0)`;
+                });
+
+                const finish = () => {
+                    if (startY === null) return;
+                    startY = null;
+                    panel.style.transition = '';
+                    if (dragDy > 82) {
+                        panel.style.transform = '';
+                        closeCustomizerModal();
+                    } else {
+                        panel.style.transform = '';
+                    }
+                };
+
+                handle.addEventListener('pointerup', finish);
+                handle.addEventListener('pointercancel', finish);
+            }
+        };
+
+        const MagazineRouter = {
+            isAnimating: false,
+            activeDrag: null,
+
+            getPageIndex(pageId) {
+                const norm = normalizePageId(pageId);
+                return MAGAZINE_PAGES.findIndex(p => p.id === norm);
+            },
+
+            isLockedRoute(pageId) {
+                return pageId === 'pedidos' || pageId === 'access-denied';
+            },
+
+            hasBlockingOverlay() {
+                const cartDrawer = document.getElementById('cartDrawer');
+                const mobileDrawer = document.getElementById('mobileNavDrawer');
+                const michiBoxWin = document.getElementById('michiBoxWindow');
+                if (cartDrawer && !cartDrawer.classList.contains('translate-x-full')) return true;
+                if (mobileDrawer && !mobileDrawer.classList.contains('-translate-x-full')) return true;
+                if (michiBoxWin && !michiBoxWin.classList.contains('hidden-box')) return true;
+                const modalIds = ['quickViewModal', 'productModal', 'threeDSModal', 'orderConfirmedModal'];
+                return modalIds.some(id => {
+                    const el = document.getElementById(id);
+                    return el && !el.classList.contains('hidden');
+                });
+            },
+
+            syncChrome(pageId) {
+                const idx = this.getPageIndex(pageId);
+                const isPublic = idx !== -1;
+
+                document.body.classList.toggle('on-portada', pageId === 'portada');
+                document.body.classList.toggle('show-folio-bar', isPublic && pageId !== 'portada');
+
+                const dogEar = document.getElementById('magazineDogEar');
+                const peekLabel = document.getElementById('dogEarPeekLabel');
+                const tooltip = document.getElementById('dogEarTooltip');
+                if (dogEar) {
+                    if (!isPublic || idx >= MAGAZINE_PAGES.length - 1) {
+                        dogEar.classList.add('is-hidden');
+                    } else {
+                        dogEar.classList.remove('is-hidden');
+                        const nextPage = MAGAZINE_PAGES[idx + 1];
+                        if (peekLabel) peekLabel.textContent = nextPage.shortLabel;
+                        if (tooltip) tooltip.textContent = `Pasar hoja · ${nextPage.shortLabel}`;
+                    }
+                }
+
+                const leftEdge = document.querySelector('.edge-drag-zone.left-zone');
+                const rightEdge = document.querySelector('.edge-drag-zone.right-zone');
+                if (leftEdge) leftEdge.classList.toggle('hidden', !isPublic || idx <= 0);
+                if (rightEdge) rightEdge.classList.toggle('hidden', !isPublic || idx >= MAGAZINE_PAGES.length - 1);
+
+                const counter = document.getElementById('folioCounterText');
+                const prevBtn = document.getElementById('folioPrevBtn');
+                const nextBtn = document.getElementById('folioNextBtn');
+                if (counter && isPublic) counter.textContent = MAGAZINE_PAGES[idx].folioLabel;
+                if (prevBtn) prevBtn.disabled = !isPublic || idx <= 0;
+                if (nextBtn) nextBtn.disabled = !isPublic || idx >= MAGAZINE_PAGES.length - 1;
+
+                const hint = document.getElementById('folioSwipeHint');
+                if (hint && sessionStorage.getItem('michi_swipe_hint_dismissed') === '1') {
+                    hint.classList.add('hidden');
+                }
+
+                document.querySelectorAll('[data-nav]').forEach(btn => {
+                    if (btn.dataset.nav === pageId) {
+                        btn.classList.add('active-nav', 'text-michi-mochaDark');
+                        btn.classList.remove('text-michi-muted');
+                    } else {
+                        btn.classList.remove('active-nav', 'text-michi-mochaDark');
+                        btn.classList.add('text-michi-muted');
+                    }
+                });
+
+                MotionUX.syncHeaderMetrics();
+                setTimeout(() => {
+                    MotionUX.syncHeaderMetrics();
+                    if (pageId !== 'portada') {
+                        MotionUX.updateNavSlidingIndicator(pageId);
+                    }
+                    if (pageId === 'colecciones') {
+                        MotionUX.updateCatSlidingPill(activeCollectionCat);
+                    }
+                }, 90);
+
+                if (pageId === 'inicio') {
+                    setTimeout(() => {
+                        document.querySelectorAll('#page-inicio .hero-choreo').forEach(el => el.classList.add('hero-ready'));
+                    }, 70);
+                }
+            },
+
+            dismissSwipeHint() {
+                sessionStorage.setItem('michi_swipe_hint_dismissed', '1');
+                const hint = document.getElementById('folioSwipeHint');
+                if (hint) hint.classList.add('hidden');
+            },
+
+            triggerEdgeBounce(side) {
+                const el = document.getElementById(`page-${currentPage}`);
+                if (!el || MotionUX.prefersReducedMotion()) return;
+                const shift = side === 'prev' ? '14px' : '-14px';
+                el.style.transition = 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1)';
+                el.style.transform = `translate3d(${shift}, 0, 0)`;
+                setTimeout(() => {
+                    el.style.transition = 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)';
+                    el.style.transform = 'translate3d(0px, 0, 0)';
+                    setTimeout(() => {
+                        el.style.transition = '';
+                        el.style.transform = '';
+                    }, 250);
+                }, 160);
+            },
+
+            prepareDestinationHooks(pageId, optionalParam) {
+                if (pageId === 'colecciones' && optionalParam) {
+                    setCollectionCategory(optionalParam);
+                }
+                if (pageId === 'pedidos') {
+                    syncOrdersPageAuthView();
+                }
+                if (pageId === 'nosotros') {
+                    mountCaptchaWidget('register');
+                }
+                if (pageId === 'sucursal') {
+                    mountCaptchaWidget('contact');
+                    if (optionalParam === 'arco') {
+                        const topic = document.getElementById('contactTopic');
+                        if (topic) {
+                            topic.value = 'Solicitud de Derechos ARCO (LFPDPPP / INAI)';
+                            toggleArcoTypeBox();
+                        }
+                    }
+                }
+            },
+
+            runPostArrivalScroll(pageId, optionalParam) {
+                if (pageId === 'sucursal' && optionalParam === 'arco') {
+                    setTimeout(() => {
+                        const sec = document.getElementById('contactFormSection');
+                        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        document.getElementById('contactName')?.focus();
+                    }, 120);
+                } else if (pageId === 'legal' && optionalParam) {
+                    setTimeout(() => scrollToLegalSection(optionalParam), 120);
+                }
+                if (pageId === 'colecciones') {
+                    setTimeout(() => MotionUX.updateCatSlidingPill(activeCollectionCat), 80);
+                }
+            },
+
+            setupCurlSession(originIdx, targetIdx, direction) {
+                const originId = MAGAZINE_PAGES[originIdx].id;
+                const targetId = MAGAZINE_PAGES[targetIdx].id;
+                const originEl = document.getElementById(`page-${originId}`);
+                const targetEl = document.getElementById(`page-${targetId}`);
+                const headerShell = document.getElementById('siteHeaderShell');
+                const stage = document.getElementById('magazine-stage');
+
+                const viewportW = Math.max(320, window.innerWidth);
+                const viewportH = Math.max(400, window.innerHeight);
+                const stageTop = (originIdx === 0 || targetIdx === 0)
+                    ? 0
+                    : (headerShell ? Math.max(0, Math.round(headerShell.getBoundingClientRect().bottom)) : 0);
+                const savedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+                const origTop = originEl.getBoundingClientRect().top;
+
+                if (direction === 'next') {
+                    const clipBot = Math.max(stageTop - origTop + 60, viewportH - origTop);
+                    originEl.style.display = 'block';
+                    originEl.style.position = 'fixed';
+                    originEl.style.left = '0px';
+                    originEl.style.right = '0px';
+                    originEl.style.width = '100%';
+                    originEl.style.top = `${origTop}px`;
+                    originEl.style.minHeight = `${clipBot}px`;
+                    originEl.style.zIndex = '60';
+                    originEl.style.background = originIdx === 0 ? '#2A1810' : '#FAF7F2';
+                    originEl.style.pointerEvents = 'none';
+
+                    targetEl.classList.add('active-page');
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                } else {
+                    originEl.style.display = 'block';
+                    originEl.style.position = 'fixed';
+                    originEl.style.left = '0px';
+                    originEl.style.right = '0px';
+                    originEl.style.width = '100%';
+                    originEl.style.top = `${origTop}px`;
+                    originEl.style.zIndex = '58';
+                    originEl.style.background = '#FAF7F2';
+                    originEl.style.pointerEvents = 'none';
+
+                    targetEl.classList.add('active-page');
+                    targetEl.style.display = 'block';
+                    targetEl.style.position = 'fixed';
+                    targetEl.style.left = '0px';
+                    targetEl.style.right = '0px';
+                    targetEl.style.width = '100%';
+                    targetEl.style.top = `${stageTop}px`;
+                    targetEl.style.minHeight = `${Math.max(200, viewportH - stageTop)}px`;
+                    targetEl.style.zIndex = '60';
+                    targetEl.style.background = targetIdx === 0 ? '#2A1810' : '#FAF7F2';
+                    targetEl.style.pointerEvents = 'none';
+                }
+
+                if (stage) {
+                    stage.style.top = `${stageTop}px`;
+                    stage.classList.add('is-active');
+                }
+
+                return {
+                    originIdx,
+                    targetIdx,
+                    originId,
+                    targetId,
+                    direction,
+                    originEl,
+                    targetEl,
+                    viewportW,
+                    viewportH,
+                    stageTop,
+                    origTop,
+                    savedScrollY,
+                    headerRevealTriggered: false
+                };
+            },
+
+            renderPageCurl(session, progress, yRatio = 0.32) {
+                const p = Math.max(0, Math.min(1, progress));
+                const { direction, originEl, targetEl, viewportW, viewportH, stageTop, origTop } = session;
+                const stageH = Math.max(120, viewportH - stageTop);
+                const sinP = Math.sin(Math.PI * p);
+                const tilt = (0.5 - yRatio) * Math.min(130, viewportW * 0.14) * sinP;
+                const edgeX = direction === 'next' ? viewportW * (1 - p) : viewportW * p;
+                const topX = Math.max(0, Math.min(viewportW, edgeX - tilt));
+                const botX = Math.max(0, Math.min(viewportW, edgeX + tilt));
+                const midX = (topX + botX) * 0.5;
+                const deg = Math.atan2(topX - botX, stageH) * (180 / Math.PI);
+                const versoW = Math.max(16, Math.min(viewportW * 0.36, 290 * sinP + 18));
+
+                if (direction === 'next') {
+                    const clipTop = Math.max(0, stageTop - origTop);
+                    const clipBot = Math.max(clipTop + 60, viewportH - origTop);
+                    originEl.style.clipPath = `polygon(0px ${clipTop.toFixed(1)}px, ${topX.toFixed(1)}px ${clipTop.toFixed(1)}px, ${botX.toFixed(1)}px ${clipBot.toFixed(1)}px, 0px ${clipBot.toFixed(1)}px)`;
+                } else {
+                    targetEl.style.clipPath = `polygon(0px 0px, ${topX.toFixed(1)}px 0px, ${botX.toFixed(1)}px ${stageH.toFixed(1)}px, 0px ${stageH.toFixed(1)}px)`;
+                }
+
+                if (session.originIdx === 0 && p >= 0.48 && !session.headerRevealTriggered) {
+                    session.headerRevealTriggered = true;
+                    document.body.classList.remove('on-portada');
+                }
+
+                const verso = document.getElementById('curl-verso');
+                const shadow = document.getElementById('curl-shadow');
+                if (verso) {
+                    verso.style.width = `${versoW.toFixed(1)}px`;
+                    verso.style.opacity = Math.min(1, sinP * 2.4).toFixed(3);
+                    verso.style.transform = `translate3d(${(midX - versoW).toFixed(1)}px, 0, 0) rotate(${deg.toFixed(2)}deg)`;
+                }
+                if (shadow) {
+                    shadow.style.opacity = Math.min(0.95, sinP * 1.1).toFixed(3);
+                    shadow.style.transform = `translate3d(${midX.toFixed(1)}px, 0, 0) rotate(${deg.toFixed(2)}deg)`;
+                }
+            },
+
+            teardownCurlSession(session, committed, optionalParam) {
+                const { originEl, targetEl } = session;
+                const clearInline = (el) => {
+                    if (!el) return;
+                    ['display', 'position', 'left', 'right', 'width', 'top', 'minHeight', 'zIndex', 'background', 'pointerEvents', 'clipPath'].forEach(prop => {
+                        el.style[prop] = '';
+                    });
+                };
+
+                clearInline(originEl);
+                clearInline(targetEl);
+
+                const stage = document.getElementById('magazine-stage');
+                if (stage) {
+                    stage.classList.remove('is-active');
+                    stage.style.top = '';
+                }
+
+                if (committed) {
+                    originEl.classList.remove('active-page');
+                    targetEl.classList.add('active-page');
+                    currentPage = session.targetId;
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                    this.syncChrome(currentPage);
+                    this.runPostArrivalScroll(currentPage, optionalParam);
+                    observeAllRevealItems();
+                } else {
+                    targetEl.classList.remove('active-page');
+                    originEl.classList.add('active-page');
+                    currentPage = session.originId;
+                    this.syncChrome(currentPage);
+                    if (session.direction === 'next') {
+                        window.scrollTo({ top: session.savedScrollY, behavior: 'auto' });
+                    }
+                }
+                this.isAnimating = false;
+            },
+
+            animateCurlFromProgress(session, startP, endP, durationMs, yRatio, optionalParam) {
+                this.isAnimating = true;
+                const commit = endP >= 0.99;
+                const t0 = performance.now();
+                const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+
+                const tick = (now) => {
+                    const elapsed = Math.min(1, (now - t0) / Math.max(120, durationMs));
+                    const curP = startP + (endP - startP) * easeOutQuart(elapsed);
+                    this.renderPageCurl(session, curP, yRatio);
+                    if (elapsed < 1) {
+                        requestAnimationFrame(tick);
+                    } else {
+                        this.teardownCurlSession(session, commit, optionalParam);
+                    }
+                };
+                requestAnimationFrame(tick);
+            },
+
+            goTo(rawPageId, optionalParam, options = {}) {
+                let pageId = normalizePageId(rawPageId);
+                if (isSuspiciousAdminProbe(pageId)) {
+                    pageId = 'access-denied';
+                }
+
+                const originIdx = this.getPageIndex(currentPage);
+                const targetIdx = this.getPageIndex(pageId);
+
+                if (originIdx !== -1 && targetIdx !== -1 && originIdx !== targetIdx && !MotionUX.prefersReducedMotion() && !options.instant) {
+                    if (this.isAnimating || this.activeDrag) return;
+                    this.prepareDestinationHooks(pageId, optionalParam);
+                    const direction = targetIdx > originIdx ? 'next' : 'prev';
+                    const session = this.setupCurlSession(originIdx, targetIdx, direction);
+                    this.animateCurlFromProgress(session, 0, 1, 460, options.yRatio ?? 0.30, optionalParam);
+                    return;
+                }
+
+                currentPage = pageId;
+                this.prepareDestinationHooks(pageId, optionalParam);
+
+                const bar = document.getElementById('pageProgressBar');
+                const curtain = document.getElementById('pageCurtain');
+                if (bar) {
+                    bar.style.opacity = '1';
+                    bar.style.width = '75%';
+                }
+                if (curtain) curtain.classList.add('curtain-active');
+
+                document.querySelectorAll('.page-view').forEach(sec => sec.classList.remove('active-page'));
+                const target = document.getElementById(`page-${pageId}`);
+                if (target) target.classList.add('active-page');
+
+                this.syncChrome(pageId);
+
+                if (pageId === 'sucursal' && optionalParam === 'arco') {
+                    this.runPostArrivalScroll(pageId, optionalParam);
+                } else if (pageId === 'legal' && optionalParam) {
+                    this.runPostArrivalScroll(pageId, optionalParam);
+                } else {
+                    window.scrollTo({ top: 0, behavior: options.instant ? 'auto' : 'smooth' });
+                }
+
+                setTimeout(() => {
+                    if (bar) bar.style.width = '100%';
+                    if (curtain) curtain.classList.remove('curtain-active');
+                    observeAllRevealItems();
+                    setTimeout(() => {
+                        if (bar) {
+                            bar.style.opacity = '0';
+                            setTimeout(() => { bar.style.width = '0%'; }, 250);
+                        }
+                    }, 220);
+                }, 170);
+            },
+
+            next() {
+                if (this.isAnimating || this.activeDrag) return;
+                const idx = this.getPageIndex(currentPage);
+                if (idx === -1) return;
+                if (idx >= MAGAZINE_PAGES.length - 1) {
+                    this.triggerEdgeBounce('next');
+                    return;
+                }
+                this.goTo(MAGAZINE_PAGES[idx + 1].id, undefined, { yRatio: 0.25 });
+            },
+
+            prev() {
+                if (this.isAnimating || this.activeDrag) return;
+                const idx = this.getPageIndex(currentPage);
+                if (idx === -1) return;
+                if (idx <= 0) {
+                    this.triggerEdgeBounce('prev');
+                    return;
+                }
+                this.goTo(MAGAZINE_PAGES[idx - 1].id, undefined, { yRatio: 0.35 });
+            },
+
+            handleDogEarClick() {
+                if (this.dragJustCompleted) {
+                    this.dragJustCompleted = false;
+                    return;
+                }
+                this.next();
+            },
+
+            bindGesturesAndKeyboard() {
+                const isHorizontalScrollContainer = (startNode) => {
+                    let cur = startNode;
+                    const stopAt = document.getElementById('magazine-viewport') || document.body;
+                    while (cur && cur !== stopAt && cur !== document.body) {
+                        const style = window.getComputedStyle(cur);
+                        const ovX = style.overflowX;
+                        if ((ovX === 'auto' || ovX === 'scroll') && cur.scrollWidth > cur.clientWidth + 4) {
+                            return true;
+                        }
+                        cur = cur.parentElement;
+                    }
+                    return false;
+                };
+
+                const startInteractiveDrag = (direction, startX, startY, pointerId) => {
+                    const idx = this.getPageIndex(currentPage);
+                    if (idx === -1) return null;
+                    const targetIdx = direction === 'next' ? idx + 1 : idx - 1;
+                    if (targetIdx < 0 || targetIdx >= MAGAZINE_PAGES.length) {
+                        this.triggerEdgeBounce(direction);
+                        return null;
+                    }
+                    const targetId = MAGAZINE_PAGES[targetIdx].id;
+                    this.prepareDestinationHooks(targetId);
+                    const session = this.setupCurlSession(idx, targetIdx, direction);
+                    const yRatio = Math.max(0.12, Math.min(0.88, startY / Math.max(300, window.innerHeight)));
+                    return {
+                        session,
+                        direction,
+                        startX,
+                        startY,
+                        lastX: startX,
+                        lastTime: performance.now(),
+                        vx: 0,
+                        progress: 0.02,
+                        yRatio,
+                        pointerId
+                    };
+                };
+
+                document.addEventListener('pointerdown', (e) => {
+                    if (this.isAnimating || this.activeDrag || MotionUX.prefersReducedMotion()) return;
+                    if (this.isLockedRoute(currentPage) || this.hasBlockingOverlay()) return;
+                    if (e.button && e.button !== 0) return;
+
+                    const dogEarEl = e.target.closest('#magazineDogEar');
+                    const edgeZoneEl = e.target.closest('.edge-drag-zone');
+
+                    if (!dogEarEl && !edgeZoneEl) {
+                        if (e.target.closest('input, textarea, select, option, button, a, label, iframe, [data-no-flip]')) return;
+                        if (isHorizontalScrollContainer(e.target)) return;
+                    }
+
+                    const vw = window.innerWidth;
+                    const isMouse = e.pointerType === 'mouse';
+                    let forcedDir = null;
+                    if (dogEarEl) forcedDir = 'next';
+                    else if (edgeZoneEl) forcedDir = edgeZoneEl.dataset.edge;
+                    else if (e.clientX >= vw - 52) forcedDir = 'next';
+                    else if (e.clientX <= 52) forcedDir = 'prev';
+
+                    if (isMouse && !forcedDir) return;
+
+                    this.pendingPointer = {
+                        pointerId: e.pointerId,
+                        startX: e.clientX,
+                        startY: e.clientY,
+                        lastX: e.clientX,
+                        lastTime: performance.now(),
+                        forcedDir,
+                        fromDogEar: Boolean(dogEarEl),
+                        moved: false
+                    };
+                }, { passive: true });
+
+                document.addEventListener('pointermove', (e) => {
+                    if (this.pendingPointer && e.pointerId === this.pendingPointer.pointerId && !this.activeDrag) {
+                        const dx = e.clientX - this.pendingPointer.startX;
+                        const dy = e.clientY - this.pendingPointer.startY;
+                        const absX = Math.abs(dx);
+                        const absY = Math.abs(dy);
+
+                        if (this.pendingPointer.fromDogEar && absX > 6) {
+                            this.pendingPointer.moved = true;
+                            const drag = startInteractiveDrag('next', e.clientX, e.clientY, e.pointerId);
+                            this.pendingPointer = null;
+                            if (drag) {
+                                this.activeDrag = drag;
+                                this.renderPageCurl(drag.session, drag.progress, drag.yRatio);
+                            }
+                            return;
+                        }
+
+                        if (absY > 24 && absY > absX) {
+                            this.pendingPointer = null;
+                            return;
+                        }
+
+                        const threshold = this.pendingPointer.forcedDir ? 10 : 14;
+                        if (absX > threshold && absX > absY * 1.65) {
+                            const dir = dx < 0 ? 'next' : 'prev';
+                            if (this.pendingPointer.forcedDir && this.pendingPointer.forcedDir !== dir && absX < 28) {
+                                return;
+                            }
+                            const drag = startInteractiveDrag(dir, e.clientX, e.clientY, e.pointerId);
+                            this.pendingPointer = null;
+                            if (drag) {
+                                this.activeDrag = drag;
+                                this.renderPageCurl(drag.session, drag.progress, drag.yRatio);
+                            }
+                        }
+                        return;
+                    }
+
+                    if (!this.activeDrag || e.pointerId !== this.activeDrag.pointerId) return;
+                    const now = performance.now();
+                    const dt = Math.max(8, now - this.activeDrag.lastTime);
+                    this.activeDrag.vx = (e.clientX - this.activeDrag.lastX) / dt;
+                    this.activeDrag.lastX = e.clientX;
+                    this.activeDrag.lastTime = now;
+
+                    const dxTotal = e.clientX - this.activeDrag.startX;
+                    const rawP = this.activeDrag.direction === 'next'
+                        ? (-dxTotal) / (this.activeDrag.session.viewportW * 0.78)
+                        : (dxTotal) / (this.activeDrag.session.viewportW * 0.78);
+                    this.activeDrag.progress = Math.max(0.01, Math.min(0.99, rawP));
+                    this.activeDrag.yRatio = Math.max(0.12, Math.min(0.88, e.clientY / Math.max(300, window.innerHeight)));
+                    this.renderPageCurl(this.activeDrag.session, this.activeDrag.progress, this.activeDrag.yRatio);
+                }, { passive: true });
+
+                const finishPointer = (e) => {
+                    if (this.pendingPointer && e.pointerId === this.pendingPointer.pointerId) {
+                        this.pendingPointer = null;
+                    }
+                    if (!this.activeDrag || e.pointerId !== this.activeDrag.pointerId) return;
+                    const drag = this.activeDrag;
+                    this.activeDrag = null;
+                    this.dragJustCompleted = true;
+                    setTimeout(() => { this.dragJustCompleted = false; }, 120);
+
+                    const fastFling = drag.direction === 'next' ? drag.vx <= -0.55 : drag.vx >= 0.55;
+                    const shouldCommit = drag.progress >= 0.32 || fastFling;
+                    this.animateCurlFromProgress(
+                        drag.session,
+                        drag.progress,
+                        shouldCommit ? 1 : 0,
+                        320,
+                        drag.yRatio
+                    );
+                };
+
+                document.addEventListener('pointerup', finishPointer, { passive: true });
+                document.addEventListener('pointercancel', finishPointer, { passive: true });
+
+                document.addEventListener('keydown', (e) => {
+                    if (this.isLockedRoute(currentPage) || this.hasBlockingOverlay()) return;
+                    if (e.target.closest('input, textarea, select')) return;
+                    if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+                        e.preventDefault();
+                        this.next();
+                    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                        e.preventDefault();
+                        this.prev();
+                    }
+                });
+            }
+        };
+
+        function handleHeaderLogoClick() {
+            if (currentPage === 'inicio') {
+                navigateToPage('portada');
+            } else {
+                navigateToPage('inicio');
+            }
+        }
 
         function initScrollReveal() {
+            if (revealObserver) revealObserver.disconnect();
             revealObserver = new IntersectionObserver((entries) => {
-                entries.forEach((entry, idx) => {
+                let batchIdx = 0;
+                entries.forEach((entry) => {
                     if (entry.isIntersecting) {
+                        const delayAttr = entry.target.dataset.revealDelay;
+                        const delay = delayAttr !== undefined ? Number(delayAttr) : Math.min(batchIdx * 45, 225);
+                        batchIdx += 1;
                         setTimeout(() => {
                             entry.target.classList.add('is-visible');
-                        }, idx * 55);
+                        }, delay);
+                        revealObserver.unobserve(entry.target);
                     }
                 });
             }, { threshold: 0.08 });
@@ -2645,91 +4438,19 @@
 
         function observeAllRevealItems() {
             if (!revealObserver) return;
-            document.querySelectorAll('.reveal-item').forEach(el => {
+            document.querySelectorAll('.reveal-item:not(.is-visible)').forEach(el => {
                 revealObserver.observe(el);
             });
         }
 
-        function navigateToPage(pageId, optionalParam) {
-            if (isSuspiciousAdminProbe(pageId)) {
-                pageId = 'access-denied';
-            }
-
-            currentPage = pageId;
-
-            const bar = document.getElementById('pageProgressBar');
-            const curtain = document.getElementById('pageCurtain');
-            bar.style.opacity = '1';
-            bar.style.width = '75%';
-            curtain.classList.add('curtain-active');
-
-            document.querySelectorAll('.page-view').forEach(sec => {
-                sec.classList.remove('active-page');
-            });
-
-            const target = document.getElementById(`page-${pageId}`);
-            if (target) {
-                target.classList.add('active-page');
-            }
-
-            document.querySelectorAll('[data-nav]').forEach(btn => {
-                if (btn.dataset.nav === pageId) {
-                    btn.classList.add('active-nav', 'text-michi-mochaDark');
-                    btn.classList.remove('text-michi-muted');
-                } else {
-                    btn.classList.remove('active-nav', 'text-michi-mochaDark');
-                    btn.classList.add('text-michi-muted');
-                }
-            });
-
-            if (pageId === 'colecciones' && optionalParam) {
-                setCollectionCategory(optionalParam);
-            }
-
-            if (pageId === 'pedidos') {
-                syncOrdersPageAuthView();
-            }
-
-            if (pageId === 'nosotros') {
-                mountCaptchaWidget('register');
-            }
-
-            if (pageId === 'sucursal') {
-                mountCaptchaWidget('contact');
-                if (optionalParam === 'arco') {
-                    const topic = document.getElementById('contactTopic');
-                    if (topic) {
-                        topic.value = 'Solicitud de Derechos ARCO (LFPDPPP / INAI)';
-                        toggleArcoTypeBox();
-                    }
-                    setTimeout(() => {
-                        const sec = document.getElementById('contactFormSection');
-                        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        document.getElementById('contactName')?.focus();
-                    }, 220);
-                } else {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
-            } else if (pageId === 'legal' && optionalParam) {
-                setTimeout(() => scrollToLegalSection(optionalParam), 160);
-            } else {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-
-            setTimeout(() => {
-                bar.style.width = '100%';
-                curtain.classList.remove('curtain-active');
-                observeAllRevealItems();
-                setTimeout(() => {
-                    bar.style.opacity = '0';
-                    setTimeout(() => { bar.style.width = '0%'; }, 250);
-                }, 220);
-            }, 190);
+        function navigateToPage(pageId, optionalParam, options) {
+            MagazineRouter.goTo(pageId, optionalParam, options);
         }
 
         function scrollToLegalSection(sectionId) {
             const el = document.getElementById(sectionId);
             if (el) {
+                MotionUX.highlightLegalPill(sectionId);
                 el.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         }
@@ -2764,9 +4485,10 @@
             const actionLabel = stockInfo.disabled ? 'Agotado' : 'Variantes / Pedir';
             const actionCall = stockInfo.disabled ? '' : `openCustomizerModal('${product.id}')`;
             const numLabel = String(index + 1).padStart(2, '0');
+            const delayMs = Math.min(index * 35, 245);
 
             return `
-                <article class="group flex flex-col justify-between reveal-item ${stockInfo.disabled ? 'opacity-70' : ''}">
+                <article data-reveal-delay="${delayMs}" class="editorial-card-lift group flex flex-col justify-between reveal-item p-2 -m-2 border border-transparent ${stockInfo.disabled ? 'opacity-70' : ''}">
                     <div>
                         <div onclick="openQuickViewModal('${product.id}')" class="editorial-photo-wrap aspect-[4/5] border border-michi-line cursor-pointer mb-3.5">
                             <img src="${product.image}" 
@@ -2843,11 +4565,11 @@
                 `;
             }
 
-            document.getElementById('quickViewModal').classList.remove('hidden');
+            MotionUX.openAnimatedModal('quickViewModal');
         }
 
         function closeQuickViewModal() {
-            document.getElementById('quickViewModal').classList.add('hidden');
+            MotionUX.closeAnimatedModal('quickViewModal');
         }
 
         function renderHomeFeatured() {
@@ -2894,12 +4616,13 @@
 
             document.querySelectorAll('.cat-tab').forEach(tab => {
                 if (tab.dataset.catTab === category) {
-                    tab.className = 'cat-tab eyebrow whitespace-nowrap pb-1.5 border-b-2 border-michi-mocha text-michi-mochaDark';
+                    tab.className = 'cat-tab relative z-10 eyebrow whitespace-nowrap pb-1.5 border-b-2 border-transparent text-michi-mochaDark transition-colors';
                 } else {
-                    tab.className = 'cat-tab eyebrow whitespace-nowrap pb-1.5 border-b-2 border-transparent text-michi-muted hover:text-michi-mochaDark';
+                    tab.className = 'cat-tab relative z-10 eyebrow whitespace-nowrap pb-1.5 border-b-2 border-transparent text-michi-muted hover:text-michi-mochaDark transition-colors';
                 }
             });
 
+            requestAnimationFrame(() => MotionUX.updateCatSlidingPill(category));
             renderCollectionGrid();
         }
 
@@ -2934,11 +4657,14 @@
 
             const renderOptionBtn = (name) => {
                 const selected = pageWaffleToppings.includes(name);
+                const checkSvg = selected
+                    ? `<svg class="w-3.5 h-3.5 svg-check-draw inline-block mr-1 shrink-0" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3.5 9.5 7 13 14.5 5"/></svg>`
+                    : '';
                 return `
                     <button type="button" onclick="togglePageWaffleTopping('${name}')"
-                            class="p-3.5 border text-left flex items-center justify-between transition-all ${selected ? 'border-michi-mocha bg-michi-mocha text-white' : 'border-michi-line bg-michi-card text-michi-ink hover:border-michi-mocha'}">
+                            class="p-3.5 border text-left flex items-center justify-between transition-all duration-200 active:scale-[0.98] ${selected ? 'border-michi-mocha bg-michi-mocha text-white shadow-sm' : 'border-michi-line bg-michi-card text-michi-ink hover:border-michi-mocha'}">
                         <span class="text-xs font-medium">${name}</span>
-                        <span class="font-tech text-[10px] uppercase">${selected ? 'Incluido' : '+ Elegir'}</span>
+                        <span class="font-tech text-[10px] uppercase flex items-center">${checkSvg}${selected ? 'Incluido' : '+ Elegir'}</span>
                     </button>
                 `;
             };
@@ -2953,7 +4679,7 @@
                 summaryEl.innerHTML = `<p class="text-michi-muted italic">Sin complementos seleccionados (Waffle natural).</p>`;
             } else {
                 summaryEl.innerHTML = pageWaffleToppings.map((t, idx) => `
-                    <div class="flex items-center justify-between py-1.5 border-b border-michi-line/70">
+                    <div class="chip-enter flex items-center justify-between py-1.5 border-b border-michi-line/70">
                         <span><strong class="font-tech text-[11px] text-michi-gold">0${idx + 1}.</strong> ${t}</span>
                         <button onclick="togglePageWaffleTopping('${t}')" class="eyebrow text-[9px] text-michi-muted hover:text-michi-mochaDark">Quitar</button>
                     </div>
@@ -2967,6 +4693,8 @@
                 pageWaffleToppings.splice(idx, 1);
             } else {
                 if (pageWaffleToppings.length >= 4) {
+                    const capBox = document.getElementById('waffleBuilderCountBadge')?.closest('.border');
+                    MotionUX.triggerSoftShake(capBox);
                     showEditorialToast('Puedes elegir hasta 4 ingredientes por Waffle.');
                     return;
                 }
@@ -2996,7 +4724,13 @@
             });
 
             document.getElementById('waffleSpecialNote').value = '';
-            toggleCartDrawer(true);
+            const addBtn = document.querySelector('button[onclick="addCustomWaffleFromPage()"]');
+            if (addBtn) {
+                const orig = addBtn.textContent;
+                addBtn.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><svg class="w-4 h-4 svg-check-draw" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3.5 9.5 7 13 14.5 5"/></svg>Agregado a la Bolsa</span>`;
+                setTimeout(() => { addBtn.textContent = orig; }, 1400);
+            }
+            setTimeout(() => toggleCartDrawer(true), 240);
         }
 
         /* -----------------------------------------------------------
@@ -3149,24 +4883,27 @@
             }
 
             document.getElementById('modalSubmitBtn').onclick = confirmModalSelection;
-            document.getElementById('productModal').classList.remove('hidden');
+            MotionUX.openAnimatedModal('productModal');
         }
 
         function renderModalWaffleBody(area, isComboSub = false) {
             const allToppings = [...FRUITS_LIST, ...SPREADS_LIST];
             const toppingsMarkup = `
-                <div class="flex items-center justify-between border-b border-michi-line pb-2">
+                <div id="modalWaffleCounterRow" class="flex items-center justify-between border-b border-michi-line pb-2">
                     <span class="text-xs text-michi-muted">Toppings para Waffle (máx. 4 incluidos):</span>
                     <span class="font-tech text-xs text-michi-mocha">${modalWaffleToppings.length} / 4</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     ${allToppings.map(item => {
                         const active = modalWaffleToppings.includes(item);
+                        const checkSvg = active
+                            ? `<svg class="w-3.5 h-3.5 svg-check-draw inline-block mr-1" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3.5 9.5 7 13 14.5 5"/></svg>`
+                            : '';
                         return `
                             <button type="button" onclick="toggleModalTopping('${item}', ${isComboSub})"
-                                    class="p-2.5 border text-left text-xs flex items-center justify-between transition-colors ${active ? 'border-michi-mocha bg-michi-mocha text-white' : 'border-michi-line bg-michi-card text-michi-ink'}">
+                                    class="p-2.5 border text-left text-xs flex items-center justify-between transition-all duration-150 active:scale-[0.98] ${active ? 'border-michi-mocha bg-michi-mocha text-white' : 'border-michi-line bg-michi-card text-michi-ink hover:border-michi-mocha'}">
                                 <span>${item}</span>
-                                <span class="font-tech text-[10px] uppercase">${active ? 'Sí' : '+'}</span>
+                                <span class="font-tech text-[10px] uppercase flex items-center">${checkSvg}${active ? 'Sí' : '+'}</span>
                             </button>
                         `;
                     }).join('')}
@@ -3231,6 +4968,7 @@
                 modalWaffleToppings.splice(i, 1);
             } else {
                 if (modalWaffleToppings.length >= 4) {
+                    MotionUX.triggerSoftShake(document.getElementById('modalWaffleCounterRow'));
                     showEditorialToast('Máximo 4 ingredientes incluidos.');
                     return;
                 }
@@ -3253,7 +4991,13 @@
                     total += parseInt(el.options[el.selectedIndex].dataset.extra || '0', 10);
                 }
             });
-            document.getElementById('modalPriceDisplay').textContent = `$${total}.00 MXN`;
+            const priceEl = document.getElementById('modalPriceDisplay');
+            if (priceEl) {
+                priceEl.textContent = `$${total}.00 MXN`;
+                priceEl.classList.remove('price-morph');
+                void priceEl.offsetWidth;
+                priceEl.classList.add('price-morph');
+            }
         }
 
         function confirmModalSelection() {
@@ -3317,8 +5061,9 @@
         }
 
         function closeCustomizerModal() {
-            document.getElementById('productModal').classList.add('hidden');
-            modalProduct = null;
+            MotionUX.closeAnimatedModal('productModal', () => {
+                modalProduct = null;
+            });
         }
 
         function quickAddProduct(productId) {
@@ -3381,6 +5126,25 @@
             document.getElementById('cartShippingLabel').textContent = fin.shippingNote;
             document.getElementById('cartShippingAmount').textContent = fin.shippingCost === 0 ? 'GRATIS ($0.00)' : `$${fin.shippingCost.toFixed(2)} MXN`;
             document.getElementById('cartTotalAmount').textContent = `$${fin.grandTotal.toFixed(2)} MXN`;
+
+            const shipWrap = document.getElementById('cartShippingProgressWrap');
+            const shipText = document.getElementById('cartShippingProgressText');
+            const shipPct = document.getElementById('cartShippingProgressPct');
+            const shipFill = document.getElementById('cartShippingProgressFill');
+            if (shipWrap && shipText && shipPct && shipFill) {
+                if (count > 0) {
+                    shipWrap.classList.remove('hidden');
+                    const pct = Math.min(100, Math.round((fin.productsGross / 150) * 100));
+                    const remaining = Math.max(0, 150 - fin.productsGross);
+                    shipPct.textContent = `${pct}%`;
+                    shipFill.style.width = `${pct}%`;
+                    shipText.textContent = remaining === 0
+                        ? 'Envío local en Jiutepec GRATIS desbloqueado.'
+                        : `Te faltan $${remaining.toFixed(2)} MXN para envío gratis en Jiutepec.`;
+                } else {
+                    shipWrap.classList.add('hidden');
+                }
+            }
 
             const keychainSub = document.getElementById('cartKeychainSubstatus');
             if (hasDrink) {
@@ -3499,9 +5263,22 @@
             const idx = cart.findIndex(c => c.uid === uid);
             if (idx === -1) return;
             const removed = cart[idx].name;
-            cart.splice(idx, 1);
-            updateCartView();
-            showEditorialToast(`${removed} eliminado de tu bolsa.`);
+            const row = document.querySelector(`[data-cart-uid="${uid}"]`);
+            if (row && !MotionUX.prefersReducedMotion()) {
+                row.style.maxHeight = row.offsetHeight + 'px';
+                void row.offsetWidth;
+                row.classList.add('cart-row-removing');
+                setTimeout(() => {
+                    const liveIdx = cart.findIndex(c => c.uid === uid);
+                    if (liveIdx > -1) cart.splice(liveIdx, 1);
+                    updateCartView();
+                    showEditorialToast(`${removed} eliminado de tu bolsa.`);
+                }, 250);
+            } else {
+                cart.splice(idx, 1);
+                updateCartView();
+                showEditorialToast(`${removed} eliminado de tu bolsa.`);
+            }
         }
 
         function clearCart() {
@@ -3681,7 +5458,7 @@
                         </div>
 
                         ${cart.map(item => `
-                            <div class="pb-4 border-b border-michi-line flex gap-3.5 items-start">
+                            <div data-cart-uid="${item.uid}" class="pb-4 border-b border-michi-line flex gap-3.5 items-start">
                                 <img src="${item.image}" alt="${item.name}" class="w-16 h-20 object-cover border border-michi-line shrink-0 bg-michi-surface">
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-start justify-between gap-2">
@@ -3989,7 +5766,7 @@
                 document.getElementById('threeDSExpectedCode').textContent = currentThreeDSCode;
                 document.getElementById('threeDSCodeInput').value = '';
                 document.getElementById('threeDSError').classList.add('hidden');
-                document.getElementById('threeDSModal').classList.remove('hidden');
+                MotionUX.openAnimatedModal('threeDSModal');
                 return;
             }
 
@@ -4001,15 +5778,16 @@
             const entered = document.getElementById('threeDSCodeInput').value.trim();
             if (entered !== currentThreeDSCode) {
                 document.getElementById('threeDSError').classList.remove('hidden');
+                MotionUX.triggerSoftShake(document.getElementById('threeDSModalPanel'));
                 return;
             }
             if (pendingThreeDSOrderPayload && pendingThreeDSOrderPayload.outcome === '3ds_fail') {
-                document.getElementById('threeDSModal').classList.add('hidden');
+                MotionUX.closeAnimatedModal('threeDSModal');
                 pendingThreeDSOrderPayload = null;
                 showEditorialToast('Autenticación 3DSecure 2.0 rechazada por el banco emisor (Prueba 0119). Sin cargo.');
                 return;
             }
-            document.getElementById('threeDSModal').classList.add('hidden');
+            MotionUX.closeAnimatedModal('threeDSModal');
             if (pendingThreeDSOrderPayload) {
                 pendingThreeDSOrderPayload.verified3DS = true;
                 pendingThreeDSOrderPayload.payment = `${pendingThreeDSOrderPayload.gateway} (•••• ${pendingThreeDSOrderPayload.cardLast4} · 3DS 2.0 Verified · ${pendingThreeDSOrderPayload.token})`;
@@ -4020,7 +5798,7 @@
         }
 
         function cancelThreeDSChallenge() {
-            document.getElementById('threeDSModal').classList.add('hidden');
+            MotionUX.closeAnimatedModal('threeDSModal');
             pendingThreeDSOrderPayload = null;
             showEditorialToast('Verificación 3DSecure 2.0 cancelada. No se realizó ningún cargo.');
         }
@@ -4062,6 +5840,7 @@
                 status: 'Nuevo / Pendiente'
             };
 
+            lastAddedOrderFolio = folio;
             liveOrders.unshift(newOrder);
             updateOrdersBadgesAndKPIs();
             playSubtleOrderChime();
@@ -4124,7 +5903,13 @@
             resetCaptcha('checkout');
             updateCartView();
             toggleCartDrawer(false);
-            document.getElementById('orderConfirmedModal').classList.remove('hidden');
+            MotionUX.openAnimatedModal('orderConfirmedModal');
+            const chkSvg = document.getElementById('orderConfirmedCheckSvg');
+            if (chkSvg) {
+                chkSvg.classList.remove('svg-check-draw');
+                void chkSvg.offsetWidth;
+                chkSvg.classList.add('svg-check-draw');
+            }
         }
 
         function toggleArcoTypeBox() {
@@ -4132,16 +5917,23 @@
             const box = document.getElementById('arcoTypeBox');
             if (!box) return;
             if (topic.includes('ARCO')) {
-                box.classList.remove('hidden');
+                box.classList.add('is-open');
             } else {
-                box.classList.add('hidden');
+                box.classList.remove('is-open');
             }
         }
 
         async function handleContactFormSubmit(e) {
             e.preventDefault();
+            const submitBtn = document.getElementById('contactSubmitBtn');
+            const submitLbl = document.getElementById('contactSubmitLabel');
+            if (submitBtn) submitBtn.disabled = true;
+            if (submitLbl) submitLbl.textContent = 'Verificando seguridad...';
+
             const captchaOk = await executeRecaptchaV3('contact', 'contact_submit', 'contactHpField');
             if (!captchaOk) {
+                if (submitBtn) submitBtn.disabled = false;
+                if (submitLbl) submitLbl.textContent = 'Enviar Consulta Protegida';
                 showEditorialToast('Verificación reCAPTCHA v3 no superada.');
                 return;
             }
@@ -4154,6 +5946,12 @@
             document.getElementById('contactPageForm').reset();
             toggleArcoTypeBox();
             resetCaptcha('contact');
+
+            if (submitLbl) submitLbl.textContent = 'Consulta Enviada';
+            setTimeout(() => {
+                if (submitBtn) submitBtn.disabled = false;
+                if (submitLbl) submitLbl.textContent = 'Enviar Consulta Protegida';
+            }, 1600);
 
             const receipt = document.getElementById('contactFormReceipt');
             if (receipt) {
@@ -4188,7 +5986,7 @@
         }
 
         function closeOrderConfirmedModal() {
-            document.getElementById('orderConfirmedModal').classList.add('hidden');
+            MotionUX.closeAnimatedModal('orderConfirmedModal');
         }
 
         function toggleCartDrawer(open) {
@@ -4542,6 +6340,7 @@ REGLAS ESTRICTAS DE ESTILO:
                 const secs = Math.ceil((adminLockUntil - now) / 1000);
                 errEl.textContent = `Protección anti-fuerza bruta activa. Intenta nuevamente en ${secs} s.`;
                 errEl.classList.remove('hidden');
+                MotionUX.triggerSoftShake(document.getElementById('ordersLoginGate'));
                 return;
             }
 
@@ -4582,6 +6381,7 @@ REGLAS ESTRICTAS DE ESTILO:
                     errEl.textContent = `Credenciales no válidas (Intento ${adminFailedAttempts} de 3).`;
                 }
                 errEl.classList.remove('hidden');
+                MotionUX.triggerSoftShake(document.getElementById('ordersLoginGate'));
             }
         }
 
@@ -4653,7 +6453,7 @@ REGLAS ESTRICTAS DE ESTILO:
                 const shipAmt = typeof order.shippingCost === 'number' ? order.shippingCost : 0;
 
                 return `
-                <article class="border border-michi-line bg-michi-card p-6 flex flex-col justify-between space-y-5">
+                <article class="border border-michi-line bg-michi-card p-6 flex flex-col justify-between space-y-5 ${order.folio === lastAddedOrderFolio ? 'order-new-highlight' : ''}">
                     <div class="space-y-4">
                         <div class="flex items-start justify-between border-b border-michi-line pb-3.5">
                             <div>
@@ -4726,6 +6526,7 @@ REGLAS ESTRICTAS DE ESTILO:
             const now = new Date();
             const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0') + ' h';
 
+            lastAddedOrderFolio = folio;
             liveOrders.unshift({
                 folio,
                 time: timeStr,
@@ -4789,7 +6590,7 @@ REGLAS ESTRICTAS DE ESTILO:
         /* -----------------------------------------------------------
            12. TARJETA DE CLIENTE FRECUENTE (10 HUELLAS VECTORIALES)
            ----------------------------------------------------------- */
-        function renderLoyaltyStamps() {
+        function renderLoyaltyStamps(animateIndex = -1) {
             const container = document.getElementById('loyaltyGridContainer');
             const textEl = document.getElementById('loyaltyProgressText');
             if (!container) return;
@@ -4798,9 +6599,10 @@ REGLAS ESTRICTAS DE ESTILO:
             let html = '';
             for (let i = 1; i <= 10; i++) {
                 const active = i <= currentStamps;
+                const dropCls = i === animateIndex ? 'stamp-drop' : '';
                 const rewardLabel = i === 6 ? '6ta: Galleta' : (i === 10 ? '10ma: Bebida' : `0${i}`.slice(-2));
                 html += `
-                    <div class="aspect-square border ${active ? 'border-michi-mocha bg-michi-mocha text-white' : 'border-michi-line bg-michi-bg text-michi-muted'} flex flex-col items-center justify-center p-2 transition-all">
+                    <div class="aspect-square border ${active ? 'border-michi-mocha bg-michi-mocha text-white' : 'border-michi-line bg-michi-bg text-michi-muted'} ${dropCls} flex flex-col items-center justify-center p-2 transition-all">
                         <svg class="w-5 h-5 mb-1" viewBox="0 0 24 24" fill="currentColor">
                             <circle cx="7" cy="8" r="2.1"/><circle cx="12" cy="6" r="2.1"/><circle cx="17" cy="8" r="2.1"/>
                             <path d="M12 10.5c-3 0-5.2 2.2-5.2 4.8 0 1.7 1.4 2.8 3.1 2.8.8 0 1.4-.3 2.1-.3s1.3.3 2.1.3c1.7 0 3.1-1.1 3.1-2.8 0-2.6-2.2-4.8-5.2-4.8z"/>
@@ -4815,7 +6617,15 @@ REGLAS ESTRICTAS DE ESTILO:
         function simulateLoyaltyStamp() {
             if (currentStamps < 10) {
                 currentStamps += 1;
-                renderLoyaltyStamps();
+                renderLoyaltyStamps(currentStamps);
+                if (currentStamps === 6 || currentStamps === 10) {
+                    const shell = document.getElementById('loyaltyCardShell');
+                    if (shell) {
+                        shell.classList.remove('is-reward-shimmer');
+                        void shell.offsetWidth;
+                        shell.classList.add('is-reward-shimmer');
+                    }
+                }
                 if (currentStamps === 6) {
                     showEditorialToast('Sello 06 alcanzado: Galleta Gourmet de Avena gratis.');
                 } else if (currentStamps === 10) {
@@ -4830,6 +6640,8 @@ REGLAS ESTRICTAS DE ESTILO:
 
         function resetLoyaltyStamps() {
             currentStamps = 0;
+            const shell = document.getElementById('loyaltyCardShell');
+            if (shell) shell.classList.remove('is-reward-shimmer');
             renderLoyaltyStamps();
             showEditorialToast('Tarjeta de cliente frecuente reiniciada.');
         }
@@ -4839,9 +6651,16 @@ REGLAS ESTRICTAS DE ESTILO:
            ----------------------------------------------------------- */
         function showEditorialToast(message) {
             const area = document.getElementById('toastArea');
+            if (!area) return;
             const toast = document.createElement('div');
-            toast.className = 'bg-michi-mochaDark text-michi-bg px-4 py-3 border border-michi-mocha text-xs tracking-wide shadow-md transition-opacity duration-300';
-            toast.textContent = message;
+            toast.className = 'toast-enter relative overflow-hidden bg-michi-mochaDark text-michi-bg px-4 pt-3 pb-3.5 border border-michi-mocha text-xs tracking-wide shadow-md transition-opacity duration-300 max-w-xs pointer-events-auto';
+            const textSpan = document.createElement('span');
+            textSpan.className = 'block';
+            textSpan.textContent = message;
+            const bar = document.createElement('span');
+            bar.className = 'toast-progress-line block absolute bottom-0 left-0 right-0 h-[2px] bg-michi-gold';
+            toast.appendChild(textSpan);
+            toast.appendChild(bar);
             area.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';
@@ -4860,7 +6679,7 @@ REGLAS ESTRICTAS DE ESTILO:
 
         window.addEventListener('hashchange', () => {
             if (isSuspiciousAdminProbe(window.location.hash)) {
-                navigateToPage('access-denied');
+                navigateToPage('access-denied', null, { instant: true });
             }
         });
 
@@ -4877,9 +6696,18 @@ REGLAS ESTRICTAS DE ESTILO:
             mountCaptchaWidget('contact');
             mountCaptchaWidget('register');
             initScrollReveal();
+            MotionUX.initHeaderAndHeroEffects();
+            MotionUX.initLegalScrollSpy();
+            MotionUX.initLoyalty3DTilt();
+            MotionUX.initProductModalSwipeDismiss();
+            MagazineRouter.bindGesturesAndKeyboard();
+            MagazineRouter.syncChrome(currentPage);
 
-            if (isSuspiciousAdminProbe(window.location.pathname + window.location.hash + window.location.search)) {
-                navigateToPage('access-denied');
+            const probeTarget = window.location.protocol === 'file:'
+                ? (window.location.hash + window.location.search)
+                : (window.location.pathname + window.location.hash + window.location.search);
+            if (isSuspiciousAdminProbe(probeTarget)) {
+                navigateToPage('access-denied', null, { instant: true });
             }
         });
     </script>
