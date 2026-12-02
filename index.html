@@ -441,9 +441,9 @@
             position: absolute;
             top: -20%;
             left: 0;
-            width: 72px;
+            width: 82px;
             height: 140%;
-            background: linear-gradient(90deg, rgba(42, 24, 16, 0.34) 0%, rgba(42, 24, 16, 0.10) 45%, transparent 100%);
+            background: linear-gradient(90deg, rgba(28, 15, 9, 0.42) 0%, rgba(42, 24, 16, 0.14) 48%, transparent 100%);
             transform-origin: left center;
             pointer-events: none;
         }
@@ -455,14 +455,14 @@
             height: 140%;
             width: 280px;
             background: linear-gradient(270deg,
-                rgba(42, 24, 16, 0.18) 0%,
-                rgba(255, 253, 249, 0.85) 10%,
-                #F5EFE6 32%,
-                #EFE5D6 78%,
-                rgba(200, 155, 110, 0.35) 96%,
-                rgba(42, 24, 16, 0.14) 100%);
+                #C9B7A2 0%,
+                #FFFDF9 11%,
+                #F7F1E7 42%,
+                #EFE4D4 84%,
+                #E0CFBA 97%,
+                #D0BFA8 100%);
             transform-origin: right center;
-            box-shadow: -14px 0 32px rgba(42, 24, 16, 0.24);
+            box-shadow: -18px 0 34px rgba(28, 15, 9, 0.34);
             overflow: hidden;
             pointer-events: none;
         }
@@ -485,16 +485,25 @@
             width: 100%;
         }
 
-        /* Pistas sutiles de arrastre lateral en PC */
+        body.is-flipping-page,
+        body.is-flipping-page * {
+            user-select: none !important;
+            -webkit-user-select: none !important;
+            cursor: grabbing !important;
+        }
+
+        /* Zonas de arrastre lateral en PC */
         .edge-drag-zone {
             position: fixed;
             top: 0;
             bottom: 0;
-            width: 48px;
+            width: 84px;
             z-index: 48;
             cursor: grab;
             opacity: 0;
-            transition: opacity 280ms ease;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: opacity 260ms ease;
             pointer-events: auto;
         }
 
@@ -510,12 +519,12 @@
 
         .edge-drag-zone.left-zone {
             left: 0;
-            background: linear-gradient(90deg, rgba(200, 155, 110, 0.14) 0%, transparent 100%);
+            background: linear-gradient(90deg, rgba(200, 155, 110, 0.16) 0%, transparent 100%);
         }
 
         .edge-drag-zone.right-zone {
             right: 0;
-            background: linear-gradient(270deg, rgba(200, 155, 110, 0.14) 0%, transparent 100%);
+            background: linear-gradient(270deg, rgba(200, 155, 110, 0.16) 0%, transparent 100%);
         }
 
         .edge-drag-zone:hover {
@@ -524,32 +533,6 @@
 
         .edge-drag-zone:active {
             cursor: grabbing;
-        }
-
-        /* =========================================================
-           BARRA FLOTANTE DE FOLIO EDITORIAL
-           ========================================================= */
-        #magazineFolioBar {
-            position: fixed;
-            left: 50%;
-            bottom: 72px;
-            transform: translateX(-50%) translateY(16px);
-            z-index: 42;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 380ms var(--ease-editorial), transform 380ms var(--ease-editorial);
-        }
-
-        @media (min-width: 1024px) {
-            #magazineFolioBar {
-                bottom: 22px;
-            }
-        }
-
-        body.show-folio-bar #magazineFolioBar {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-            pointer-events: auto;
         }
 
         /* =========================================================
@@ -1058,21 +1041,6 @@
             animation: toastBarShrink 2.8s linear forwards;
         }
 
-        /* Accesibilidad: movimiento reducido */
-        @media (prefers-reduced-motion: reduce) {
-            .portada-ken-burns, .dog-ear-visual, .marquee-track, .bake-pulse-dot, .portada-cup-steam {
-                animation: none !important;
-            }
-            .reveal-item, .hero-choreo, .page-view, .editorial-photo-wrap img, #siteHeaderShell {
-                transition-duration: 180ms !important;
-            }
-            .portada-line-inner {
-                animation: none !important;
-                transform: none !important;
-                opacity: 1 !important;
-            }
-        }
-
         /* Scrollbar sutil */
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: #FAF7F2; }
@@ -1284,25 +1252,6 @@
                 <div class="curl-verso-ghost-line opacity-35"></div>
                 <div class="curl-verso-ghost-line opacity-60"></div>
                 <div class="curl-verso-ghost-line"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Barra Flotante de Folio de Revista -->
-    <div id="magazineFolioBar" data-no-flip role="navigation" aria-label="Control de páginas de revista">
-        <div class="flex flex-col items-center gap-1.5">
-            <div id="folioSwipeHint" class="hidden sm:flex items-center gap-2.5 bg-[#2A1810]/95 text-[#FAF7F2] border border-michi-gold/55 px-3 py-1 shadow-md text-[10px] tracking-[0.14em] uppercase">
-                <span>Desliza desde el borde o dobla la esquina superior</span>
-                <button type="button" onclick="if(window.MagazineRouter) MagazineRouter.dismissSwipeHint()" class="text-michi-gold hover:text-white leading-none px-1 focus:outline-none" aria-label="Ocultar guía gestual">&times;</button>
-            </div>
-            <div class="flex items-center gap-2 bg-[#2A1810]/95 text-[#FAF7F2] border border-michi-gold/60 px-2.5 py-1.5 shadow-xl">
-                <button id="folioPrevBtn" type="button" onclick="if(window.MagazineRouter) MagazineRouter.prev()" class="p-1.5 text-michi-gold hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors focus:outline-none" aria-label="Página anterior">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                </button>
-                <span id="folioCounterText" class="font-tech text-[10px] tracking-[0.18em] uppercase px-2.5 text-[#FAF7F2] whitespace-nowrap">01 · INICIO</span>
-                <button id="folioNextBtn" type="button" onclick="if(window.MagazineRouter) MagazineRouter.next()" class="p-1.5 text-michi-gold hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors focus:outline-none" aria-label="Página siguiente">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                </button>
             </div>
         </div>
     </div>
@@ -3603,7 +3552,7 @@
 
         const MotionUX = {
             prefersReducedMotion() {
-                return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+                return false;
             },
 
             syncHeaderMetrics() {
@@ -3856,7 +3805,6 @@
                 const isPublic = idx !== -1;
 
                 document.body.classList.toggle('on-portada', pageId === 'portada');
-                document.body.classList.toggle('show-folio-bar', isPublic && pageId !== 'portada');
 
                 const dogEar = document.getElementById('magazineDogEar');
                 const peekLabel = document.getElementById('dogEarPeekLabel');
@@ -3876,18 +3824,6 @@
                 const rightEdge = document.querySelector('.edge-drag-zone.right-zone');
                 if (leftEdge) leftEdge.classList.toggle('hidden', !isPublic || idx <= 0);
                 if (rightEdge) rightEdge.classList.toggle('hidden', !isPublic || idx >= MAGAZINE_PAGES.length - 1);
-
-                const counter = document.getElementById('folioCounterText');
-                const prevBtn = document.getElementById('folioPrevBtn');
-                const nextBtn = document.getElementById('folioNextBtn');
-                if (counter && isPublic) counter.textContent = MAGAZINE_PAGES[idx].folioLabel;
-                if (prevBtn) prevBtn.disabled = !isPublic || idx <= 0;
-                if (nextBtn) nextBtn.disabled = !isPublic || idx >= MAGAZINE_PAGES.length - 1;
-
-                const hint = document.getElementById('folioSwipeHint');
-                if (hint && sessionStorage.getItem('michi_swipe_hint_dismissed') === '1') {
-                    hint.classList.add('hidden');
-                }
 
                 document.querySelectorAll('[data-nav]').forEach(btn => {
                     if (btn.dataset.nav === pageId) {
@@ -3915,12 +3851,6 @@
                         document.querySelectorAll('#page-inicio .hero-choreo').forEach(el => el.classList.add('hero-ready'));
                     }, 70);
                 }
-            },
-
-            dismissSwipeHint() {
-                sessionStorage.setItem('michi_swipe_hint_dismissed', '1');
-                const hint = document.getElementById('folioSwipeHint');
-                if (hint) hint.classList.add('hidden');
             },
 
             triggerEdgeBounce(side) {
@@ -3996,8 +3926,20 @@
                 const savedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
                 const origTop = originEl.getBoundingClientRect().top;
 
+                const revealTargetImmediate = (el) => {
+                    if (!el) return;
+                    el.style.transition = 'none';
+                    el.style.opacity = '1';
+                    el.style.transform = 'none';
+                    el.querySelectorAll('.hero-choreo').forEach(node => node.classList.add('hero-ready'));
+                    el.querySelectorAll('.reveal-item').forEach(node => node.classList.add('is-visible'));
+                };
+
                 if (direction === 'next') {
                     const clipBot = Math.max(stageTop - origTop + 60, viewportH - origTop);
+                    originEl.style.transition = 'none';
+                    originEl.style.opacity = '1';
+                    originEl.style.transform = 'none';
                     originEl.style.display = 'block';
                     originEl.style.position = 'fixed';
                     originEl.style.left = '0px';
@@ -4009,9 +3951,13 @@
                     originEl.style.background = originIdx === 0 ? '#2A1810' : '#FAF7F2';
                     originEl.style.pointerEvents = 'none';
 
+                    revealTargetImmediate(targetEl);
                     targetEl.classList.add('active-page');
                     window.scrollTo({ top: 0, behavior: 'auto' });
                 } else {
+                    originEl.style.transition = 'none';
+                    originEl.style.opacity = '1';
+                    originEl.style.transform = 'none';
                     originEl.style.display = 'block';
                     originEl.style.position = 'fixed';
                     originEl.style.left = '0px';
@@ -4022,6 +3968,7 @@
                     originEl.style.background = '#FAF7F2';
                     originEl.style.pointerEvents = 'none';
 
+                    revealTargetImmediate(targetEl);
                     targetEl.classList.add('active-page');
                     targetEl.style.display = 'block';
                     targetEl.style.position = 'fixed';
@@ -4039,6 +3986,7 @@
                     stage.style.top = `${stageTop}px`;
                     stage.classList.add('is-active');
                 }
+                document.body.classList.add('is-flipping-page');
 
                 return {
                     originIdx,
@@ -4100,13 +4048,14 @@
                 const { originEl, targetEl } = session;
                 const clearInline = (el) => {
                     if (!el) return;
-                    ['display', 'position', 'left', 'right', 'width', 'top', 'minHeight', 'zIndex', 'background', 'pointerEvents', 'clipPath'].forEach(prop => {
+                    ['transition', 'opacity', 'transform', 'display', 'position', 'left', 'right', 'width', 'top', 'minHeight', 'zIndex', 'background', 'pointerEvents', 'clipPath'].forEach(prop => {
                         el.style[prop] = '';
                     });
                 };
 
                 clearInline(originEl);
                 clearInline(targetEl);
+                document.body.classList.remove('is-flipping-page');
 
                 const stage = document.getElementById('magazine-stage');
                 if (stage) {
@@ -4298,10 +4247,16 @@
                     let forcedDir = null;
                     if (dogEarEl) forcedDir = 'next';
                     else if (edgeZoneEl) forcedDir = edgeZoneEl.dataset.edge;
-                    else if (e.clientX >= vw - 52) forcedDir = 'next';
-                    else if (e.clientX <= 52) forcedDir = 'prev';
+                    else if (e.clientX >= vw - 96) forcedDir = 'next';
+                    else if (e.clientX <= 96) forcedDir = 'prev';
 
-                    if (isMouse && !forcedDir) return;
+                    // En PC: permite arrastrar desde bordes (96px), pestaña doblada o áreas libres sin bloquear selección de texto
+                    const isSelectableText = Boolean(e.target.closest('p, h1, h2, h3, h4, li, td, th, blockquote, strong, em, span'));
+                    if (isMouse && !forcedDir && isSelectableText) return;
+
+                    if (dogEarEl || edgeZoneEl || forcedDir) {
+                        e.preventDefault();
+                    }
 
                     this.pendingPointer = {
                         pointerId: e.pointerId,
@@ -4309,11 +4264,12 @@
                         startY: e.clientY,
                         lastX: e.clientX,
                         lastTime: performance.now(),
+                        startTime: performance.now(),
                         forcedDir,
                         fromDogEar: Boolean(dogEarEl),
                         moved: false
                     };
-                }, { passive: true });
+                }, { passive: false });
 
                 document.addEventListener('pointermove', (e) => {
                     if (this.pendingPointer && e.pointerId === this.pendingPointer.pointerId && !this.activeDrag) {
@@ -4322,12 +4278,15 @@
                         const absX = Math.abs(dx);
                         const absY = Math.abs(dy);
 
-                        if (this.pendingPointer.fromDogEar && absX > 6) {
+                        if (this.pendingPointer.fromDogEar && absX > 10) {
                             this.pendingPointer.moved = true;
                             const drag = startInteractiveDrag('next', e.clientX, e.clientY, e.pointerId);
                             this.pendingPointer = null;
                             if (drag) {
+                                drag.fromDogEar = true;
+                                drag.startTime = performance.now();
                                 this.activeDrag = drag;
+                                document.body.classList.add('is-flipping-page');
                                 this.renderPageCurl(drag.session, drag.progress, drag.yRatio);
                             }
                             return;
@@ -4338,8 +4297,8 @@
                             return;
                         }
 
-                        const threshold = this.pendingPointer.forcedDir ? 10 : 14;
-                        if (absX > threshold && absX > absY * 1.65) {
+                        const threshold = this.pendingPointer.forcedDir ? 8 : 14;
+                        if (absX > threshold && absX > absY * 1.55) {
                             const dir = dx < 0 ? 'next' : 'prev';
                             if (this.pendingPointer.forcedDir && this.pendingPointer.forcedDir !== dir && absX < 28) {
                                 return;
@@ -4347,7 +4306,9 @@
                             const drag = startInteractiveDrag(dir, e.clientX, e.clientY, e.pointerId);
                             this.pendingPointer = null;
                             if (drag) {
+                                drag.startTime = performance.now();
                                 this.activeDrag = drag;
+                                document.body.classList.add('is-flipping-page');
                                 this.renderPageCurl(drag.session, drag.progress, drag.yRatio);
                             }
                         }
@@ -4363,30 +4324,38 @@
 
                     const dxTotal = e.clientX - this.activeDrag.startX;
                     const rawP = this.activeDrag.direction === 'next'
-                        ? (-dxTotal) / (this.activeDrag.session.viewportW * 0.78)
-                        : (dxTotal) / (this.activeDrag.session.viewportW * 0.78);
+                        ? (-dxTotal) / (this.activeDrag.session.viewportW * 0.72)
+                        : (dxTotal) / (this.activeDrag.session.viewportW * 0.72);
                     this.activeDrag.progress = Math.max(0.01, Math.min(0.99, rawP));
                     this.activeDrag.yRatio = Math.max(0.12, Math.min(0.88, e.clientY / Math.max(300, window.innerHeight)));
                     this.renderPageCurl(this.activeDrag.session, this.activeDrag.progress, this.activeDrag.yRatio);
                 }, { passive: true });
 
                 const finishPointer = (e) => {
-                    if (this.pendingPointer && e.pointerId === this.pendingPointer.pointerId) {
+                    const pending = this.pendingPointer;
+                    if (pending && e.pointerId === pending.pointerId) {
                         this.pendingPointer = null;
+                        if (!this.activeDrag && pending.fromDogEar) {
+                            this.dragJustCompleted = true;
+                            setTimeout(() => { this.dragJustCompleted = false; }, 220);
+                            this.next();
+                            return;
+                        }
                     }
                     if (!this.activeDrag || e.pointerId !== this.activeDrag.pointerId) return;
                     const drag = this.activeDrag;
                     this.activeDrag = null;
                     this.dragJustCompleted = true;
-                    setTimeout(() => { this.dragJustCompleted = false; }, 120);
+                    setTimeout(() => { this.dragJustCompleted = false; }, 220);
 
-                    const fastFling = drag.direction === 'next' ? drag.vx <= -0.55 : drag.vx >= 0.55;
-                    const shouldCommit = drag.progress >= 0.32 || fastFling;
+                    const fastFling = drag.direction === 'next' ? drag.vx <= -0.45 : drag.vx >= 0.45;
+                    const shortDogEarTap = drag.fromDogEar && drag.progress < 0.08 && (performance.now() - (drag.startTime || 0)) < 260;
+                    const shouldCommit = drag.progress >= 0.28 || fastFling || shortDogEarTap;
                     this.animateCurlFromProgress(
                         drag.session,
                         drag.progress,
                         shouldCommit ? 1 : 0,
-                        320,
+                        340,
                         drag.yRatio
                     );
                 };
